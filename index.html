@@ -678,7 +678,7 @@
     ctx.fillStyle = ink;
     fitFont(ctx, it.name, "800", H*0.25, maxW, 14);
     ctx.fillText(it.name, tx, H*0.54);
-    var sub = it.latin || (it.domain || "").replace(/\..*$/,"");
+    var sub = it.latin || it.domain || "";
     if(sub){
       ctx.fillStyle = mixHex(ink,bg,0.45);
       fitFont(ctx, sub, "600", H*0.105, maxW, 9);
@@ -706,7 +706,7 @@
     ctx.fillStyle = ink;
     fitFont(ctx, it.name, "800", S*0.105, S*0.82, 20);
     ctx.fillText(it.name, S/2, S*0.665);
-    var sub = it.latin || "";
+    var sub = it.latin || it.domain || "";
     if(sub){
       ctx.fillStyle = mixHex(ink,bg,0.42);
       fitFont(ctx, sub, "600", S*0.042, S*0.7, 12);
@@ -842,7 +842,7 @@
       logo.appendChild(cv);
       card.appendChild(logo);
 
-      var lg = { cv:cv, it:it, variant: idx % MARKS.length, card:card, aiWrap:null };
+      var lg = { cv:cv, it:it, variant: MARKS[idx % MARKS.length], card:card, aiWrap:null };
       paintLogo(lg);
       logos.push(lg);
 
@@ -878,7 +878,7 @@
       var alt = el("button",null,"شكل تاني");
       alt.type = "button";
       alt.addEventListener("click", function(){
-        lg.variant = (lg.variant + 1) % MARKS.length;
+        lg.variant = MARKS[(MARKS.indexOf(lg.variant) + 1) % MARKS.length];
         paintLogo(lg);
         toast("شكل اللوجو اتغير");
       });
