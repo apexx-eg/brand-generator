@@ -599,6 +599,16 @@
     for(var i=0;i<cols.length;i++){ var l = lum(cols[i]); if(l < bl){ bl = l; best = cols[i]; } }
     return (best && contrast(best,bg) > 4) ? best : "#141322";
   }
+  function bestAgainst(cols, base, exclude){
+    var best = null, bc = 0;
+    for(var i=0;i<cols.length;i++){
+      var c = cols[i];
+      if(exclude && String(c).toLowerCase() === String(exclude).toLowerCase()) continue;
+      var k = contrast(c, base);
+      if(k > bc){ bc = k; best = c; }
+    }
+    return best || cols[0];
+  }
   function initialsOf(it){
     var src = (it.name || it.latin || "?").trim();
     var words = src.split(/\s+/).filter(Boolean);
@@ -626,7 +636,10 @@
 
   function drawMark(ctx, o){
     var x = o.x, y = o.y, S = o.s, c = o.cols, v = o.v;
-    var p1 = c[1], p2 = c[3], p3 = c[2];
+    var bg = o.bg || "#FFFFFF";
+    var p1 = contrast(c[1], bg) >= 2.2 ? c[1] : bestAgainst(c, bg, null);
+    var p2 = bestAgainst(c, p1, p1);
+    var p3 = bestAgainst(c, bg, p1);
     ctx.save();
     if(v === "tile"){
       ctx.fillStyle = p1; rr(ctx,x,y,S,S,S*0.26); ctx.fill();
@@ -637,7 +650,7 @@
       ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.385,0,Math.PI*2); ctx.stroke();
     } else if(v === "geo"){
       ctx.save(); ctx.translate(x+S/2,y+S/2); ctx.rotate(Math.PI/4);
-      ctx.fillStyle = p2; var q = S*0.66; ctx.fillRect(-q/2,-q/2,q,q); ctx.restore();
+      ctx.fillStyle = p3; var q = S*0.66; ctx.fillRect(-q/2,-q/2,q,q); ctx.restore();
       ctx.fillStyle = p1; ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.365,0,Math.PI*2); ctx.fill();
     } else {
       var w = S*0.8, h = S*0.92, ax = x+(S-w)/2, ay = y+(S-h);
@@ -669,7 +682,7 @@
     var ar = isArabic(it.name);
     var S = H*0.56, pad = H*0.15;
     var ix = ar ? W - pad - S : pad;
-    drawMark(ctx, {x:ix, y:(H-S)/2, s:S, cols:cols, v:variant, initials:initialsOf(it)});
+    drawMark(ctx, {x:ix, y:(H-S)/2, s:S, cols:cols, v:variant, initials:initialsOf(it), bg:bg});
     var tx = ar ? W - pad - S - H*0.13 : pad + S + H*0.13;
     var maxW = W - S - pad*3;
     ctx.direction = ar ? "rtl" : "ltr";
@@ -678,7 +691,7 @@
     ctx.fillStyle = ink;
     fitFont(ctx, it.name, "800", H*0.25, maxW, 14);
     ctx.fillText(it.name, tx, H*0.54);
-    var sub = it.latin || it.domain || "";
+    var sub = it.latin || "";
     if(sub){
       ctx.fillStyle = mixHex(ink,bg,0.45);
       fitFont(ctx, sub, "600", H*0.105, maxW, 9);
@@ -699,7 +712,7 @@
     var cols = paletteOf(it), bg = bgOf(cols), ink = inkOf(cols,bg);
     ctx.fillStyle = bg; ctx.fillRect(0,0,S,S);
     var m = S*0.34, ix = (S-m)/2, iy = S*0.15;
-    drawMark(ctx, {x:ix, y:iy, s:m, cols:cols, v:variant, initials:initialsOf(it)});
+    drawMark(ctx, {x:ix, y:iy, s:m, cols:cols, v:variant, initials:initialsOf(it), bg:bg});
     var ar = isArabic(it.name);
     ctx.direction = ar ? "rtl" : "ltr";
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
