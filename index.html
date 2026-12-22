@@ -440,14 +440,23 @@
     return status + " — " + msg;
   }
 
-  function apiCall(path, body, key){
-    var opt = { method: body ? "POST" : "GET", headers:{ "x-goog-api-key": key } };
+  function apiCall(path, body, key, viaQuery){
+    var url = API + path;
+    var opt = { method: body ? "POST" : "GET", headers:{} };
+    if(viaQuery){
+      url += (path.indexOf("?") > -1 ? "&" : "?") + "key=" + encodeURIComponent(key);
+    } else {
+      opt.headers["x-goog-api-key"] = key;
+    }
     if(body){ opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
-    return fetch(API + path, opt).then(function(r){
+    return fetch(url, opt).then(function(r){
       if(!r.ok) return r.text().then(function(t){
         var e = new Error(errText(r.status, t)); e.status = r.status; throw e;
       });
       return r.json();
+    }).catch(function(err){
+      if(!viaQuery && !err.status) return apiCall(path, body, key, true);
+      throw err;
     });
   }
 
