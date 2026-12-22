@@ -516,15 +516,24 @@
       if(it.domain) card.appendChild(el("div","dom","دومين مقترح: " + it.domain));
 
       var acts = el("div","acts");
-      var b1 = el("button","primary",null,"نسخ الفكرة");
+      var b1 = el("button","primary","نسخ الفكرة");
       b1.addEventListener("click", function(){ copyText(ideaText(it)); });
-      var b2 = el("button",null,null,"فكرة تانية");
+      var b2 = el("button",null,"فكرة تانية");
       b2.addEventListener("click", function(){ generate(true); });
       acts.appendChild(b1); acts.appendChild(b2);
       card.appendChild(acts);
 
       box.appendChild(card);
     });
+    scrollToResults();
+  }
+
+  function scrollToResults(){
+    var t = $("secTitle");
+    if(!t || t.style.display === "none") return;
+    setTimeout(function(){
+      try{ t.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){ t.scrollIntoView(); }
+    }, 60);
   }
 
   function setStatus(live, txt){
