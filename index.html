@@ -271,10 +271,30 @@
   };
 
   var WHY_NAME = {
-    ar:"الاسم عربي قصير وسهل يتقال ويتكتب، والناس بتفتكره بسرعة.",
-    latin:"الاسم إنجليزي قصير وحديث — سهل يتحط في لوجو ويطلع دومين.",
-    mix:"الاسم عربي وفيه كلمة مألوفة، فالناس تحس إنه ليك انت."
+    ar:["الاسم عربي قصير وسهل يتقال ويتكتب، والناس بتفتكره بسرعة.",
+        "الاسم عربي ومفهوم من أول مرة — مش محتاج شرح."],
+    latin:["الاسم إنجليزي قصير وحديث — سهل يتحط في لوجو ويطلع دومين.",
+           "الاسم إنجليزي بسيط وسهل يتكتب في السوشيال."],
+    mix:["الاسم فيه كلمة مألوفة، فالناس تحس إنه ليك انت.",
+         "خليط عربي وحديث — قريب من الناس وشكله جديد."]
   };
+
+  var GENERIC_TAGS = [
+    "جودة تحسها من أول مرة",
+    "اسم على مسمى",
+    "بساطة… بس بفرق",
+    "شغل نضيف في وقته",
+    "حاجة تفضل في الدماغ"
+  ];
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
 
   var $ = function(id){ return document.getElementById(id); };
   var state = { biz:"", city:"", style:"modern", used:{}, ideas:[] };
@@ -333,9 +353,10 @@
   function buildOffline(biz, city, style){
     var type = findType(biz);
     var ideas = [];
-    var pal = PALETTES[style];
+    var palOrder = shuffle(PALETTES[style].map(function(_, i){ return i; }));
+    var tagPool = shuffle(type ? type.tags : GENERIC_TAGS);
     var guard = 0;
-    while(ideas.length < 3 && guard < 40){
+    while(ideas.length < 3 && guard < 60){
       guard++;
       var core = coreFor(biz, type);
       if(!core[0] && !core[1]) return [];
@@ -346,14 +367,10 @@
       }
       if(!pickd) continue;
       state.used[pickd.name] = true;
-      var tagline = type ? pick(type.tags) : pick([
-        "جودة تحسها من أول مرة",
-        "اسم على مسمى",
-        "بساطة… بس بفرق",
-        "شغل نضيف في وقته"
-      ]);
-      var palette = pick(pal);
-      var why = (WHY_NAME[pickd.kind]||WHY_NAME.mix) + " " + palette.why;
+      var tagline = tagPool[ideas.length % tagPool.length] || pick(GENERIC_TAGS);
+      var palette = PALETTES[style][palOrder[ideas.length % palOrder.length]];
+      var whyList = WHY_NAME[pickd.kind] || WHY_NAME.mix;
+      var why = whyList[ideas.length % whyList.length] + " " + palette.why;
       if(city && city.trim()){
         why += " ومناسب لسوق " + city.trim() + ".";
       }
