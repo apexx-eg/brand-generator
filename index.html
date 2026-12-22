@@ -356,6 +356,7 @@
     var palOrder = shuffle(PALETTES[style].map(function(_, i){ return i; }));
     var tagPool = shuffle(type ? type.tags : GENERIC_TAGS);
     var guard = 0;
+    var lastKind = null;
     while(ideas.length < 3 && guard < 60){
       guard++;
       var core = coreFor(biz, type);
@@ -363,10 +364,16 @@
       var cands = nameCandidates(core, style);
       var pickd = null;
       for(var i=0;i<cands.length;i++){
-        if(!state.used[cands[i].name]){ pickd = cands[i]; break; }
+        if(!state.used[cands[i].name] && cands[i].kind !== lastKind){ pickd = cands[i]; break; }
+      }
+      if(!pickd){
+        for(var j=0;j<cands.length;j++){
+          if(!state.used[cands[j].name]){ pickd = cands[j]; break; }
+        }
       }
       if(!pickd) continue;
       state.used[pickd.name] = true;
+      lastKind = pickd.kind;
       var tagline = tagPool[ideas.length % tagPool.length] || pick(GENERIC_TAGS);
       var palette = PALETTES[style][palOrder[ideas.length % palOrder.length]];
       var whyList = WHY_NAME[pickd.kind] || WHY_NAME.mix;
