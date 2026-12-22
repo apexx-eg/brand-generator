@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6C4CF1">
+<title>مولّد البراند</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F5FB;
+    --card:#FFFFFF;
+    --ink:#141322;
+    --muted:#6C6A80;
+    --line:#E7E4F2;
+    --brand:#6C4CF1;
+    --brand-2:#FF7A59;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+  header{
+    background:linear-gradient(155deg,#5B3BE8 0%,#7C4DF5 42%,#B85CF0 72%,#FF7A59 140%);
+    color:#fff;padding:22px 0 56px;border-radius:0 0 30px 30px;
+    position:relative;overflow:hidden;isolation:isolate;
+  }
+  header:before,header:after{content:"";position:absolute;border-radius:50%;z-index:-1}
+  header:before{width:260px;height:260px;background:rgba(255,255,255,.13);top:-120px;left:-70px}
+  header:after{width:170px;height:170px;background:rgba(255,255,255,.10);bottom:-90px;right:-40px}
+  .brandline{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.2px}
+  .mark{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:17px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  h1{font-size:29px;line-height:1.32;margin:16px 0 8px;font-weight:800;letter-spacing:-.6px}
+  header p{margin:0;opacity:.92;font-size:14.5px;max-width:32ch;line-height:1.65}
+  .kicker{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;margin-top:16px}
+  main{margin-top:-36px;position:relative;z-index:2}
+  .card{background:var(--card);border-radius:var(--radius);padding:18px;
+    box-shadow:0 8px 30px rgba(24,20,60,.08);border:1px solid var(--line)}
+  label.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 7px}
+  label.lbl:first-child{margin-top:0}
+  input[type=text],input[type=password]{
+    width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;
+    font-family:inherit;font-size:15.5px;color:var(--ink);background:#FBFAFF;outline:none;
+    transition:border-color .15s,background .15s;
+  }
+  input:focus{border-color:var(--brand);background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 14px;font-family:inherit;font-size:14px;color:#3B3852;cursor:pointer;
+    transition:all .15s;
+  }
+  .chip.on{background:#F1EDFF;border-color:#C9BBFF;color:var(--brand);font-weight:600}
+  .chip:active{transform:scale(.97)}
+  button.go{
+    width:100%;margin-top:18px;border:0;border-radius:16px;padding:15px;
+    font-family:inherit;font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#6C4CF1,#8B5CF6);
+    box-shadow:0 10px 22px rgba(108,76,241,.32);
+  }
+  button.go:active{transform:translateY(1px)}
+  button.go[disabled]{opacity:.6;box-shadow:none}
+  .status{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:12px;justify-content:center}
+  .dot{width:7px;height:7px;border-radius:50%;background:#B9B5CC}
+  .dot.live{background:#22C55E}
+  .sec-title{display:flex;align-items:center;gap:8px;margin:24px 2px 12px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+  .sec-title:after{content:"";flex:1;height:1px;background:var(--line)}
+  .ideas{margin-top:0;display:flex;flex-direction:column;gap:14px}
+  .idea{position:relative;background:var(--card);border-radius:var(--radius);padding:18px 18px 16px;border:1px solid var(--line);
+    box-shadow:0 6px 22px rgba(24,20,60,.06);animation:pop .4s ease both}
+  .num{position:absolute;top:16px;left:16px;width:26px;height:26px;border-radius:9px;background:#F3F0FF;color:var(--brand);
+    display:grid;place-items:center;font-size:12.5px;font-weight:800}
+  .idea h2{padding-left:34px}
+  .sw u{display:block;font-size:10px;letter-spacing:.5px;color:#8E8AA3;text-decoration:none;direction:ltr;margin-top:2px;font-weight:600}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .idea h2{margin:0;font-size:23px;font-weight:800;letter-spacing:-.2px}
+  .latin{font-size:13px;color:var(--muted);letter-spacing:.4px;margin-top:1px;direction:ltr;text-align:right}
+  .tag{margin:9px 0 0;font-size:15px;color:#3B3852}
+  .pal{display:flex;gap:8px;margin-top:14px}
+  .sw{flex:1;border:0;padding:0;background:none;cursor:pointer;text-align:center;font-family:inherit}
+  .sw i{display:block;height:52px;border-radius:12px;border:1px solid rgba(0,0,0,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .sw b{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:5px}
+  .why{margin:13px 0 0;font-size:13.5px;color:#4B4863;background:#FAF9FF;border-radius:12px;padding:10px 12px}
+  .why span{color:var(--brand);font-weight:700}
+  .dom{margin-top:9px;font-size:12.5px;color:var(--muted);direction:ltr;text-align:right}
+  .acts{display:flex;gap:8px;margin-top:14px}
+  .acts button{
+    flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;
+    font-family:inherit;font-size:13.5px;font-weight:600;color:#3B3852;cursor:pointer;
+  }
+  .acts button.primary{background:#F1EDFF;border-color:#D8CDFF;color:var(--brand)}
+  .acts button:active{transform:scale(.98)}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted)}
+  .foot button{background:none;border:0;color:var(--brand);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+    background:#141322;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:50;font-family:inherit;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  dialog{
+    border:0;border-radius:22px;padding:0;width:min(420px,92vw);background:#fff;color:var(--ink);
+    box-shadow:0 30px 80px rgba(20,19,34,.3);
+  }
+  dialog::backdrop{background:rgba(20,19,34,.45)}
+  .dlg{padding:20px}
+  .dlg h3{margin:0 0 4px;font-size:18px}
+  .dlg p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .dlg .row{display:flex;gap:8px;margin-top:14px}
+  .dlg .row button{flex:1;border-radius:12px;padding:11px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:#3B3852}
+  .dlg .row button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brandline"><span class="mark">✦</span> مولّد البراند</div>
+    <h1>اسم وشعار وألوان<br>لمشروعك في ثانية</h1>
+    <p>اكتب نشاطك، اختار الستايل، وطلّع ٣ أفكار براند جاهزة.</p>
+    <div class="kicker">✦ اسم + شعار + لوحة ألوان</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <label class="lbl" for="biz">نوع النشاط</label>
+    <input id="biz" type="text" placeholder="مثال: كافيه، محل ملابس، مكتب تصميم" autocomplete="off">
+    <div class="chips" id="bizChips" style="margin-top:9px"></div>
+
+    <label class="lbl" for="city">المدينة (اختياري)</label>
+    <input id="city" type="text" placeholder="مثال: العريش" autocomplete="off">
+
+    <label class="lbl">الستايل</label>
+    <div class="chips" id="styleChips"></div>
+
+    <button class="go" id="gen">طلّع أفكار</button>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">شغّال من غير مفتاح — أفكار جاهزة على طول</span></div>
+  </section>
+
+  <div class="sec-title" id="secTitle" style="display:none">الأفكار</div>
+  <section class="ideas" id="results" aria-live="polite"></section>
+
+  <div class="foot">
+    <button id="openKey">إعدادات مفتاح Gemini</button>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<dialog id="keyDlg">
+  <div class="dlg">
+    <h3>مفتاح Gemini</h3>
+    <p>لو حطيت مفتاحك، الأفكار تطلع من Gemini وتبقى أذكى. المفتاح بيتخزن على تليفونك بس ومش بيتبعت لحد.</p>
+    <input id="keyInput" type="password" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false">
+    <div class="hint">من غير مفتاح التطبيق بيشتغل عادي بأفكار جاهزة.</div>
+    <div class="row">
+      <button id="clearKey">امسح المفتاح</button>
+      <button class="primary" id="saveKey">احفظ</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+
+  var STYLES = [
+    {id:"modern",  label:"حديث"},
+    {id:"luxury",  label:"فخم"},
+    {id:"minimal", label:"بسيط"},
+    {id:"fun",     label:"مرح"}
+  ];
+
+  var TYPES = [
+    {keys:["كافيه","قهوة","كوفي","coffee","cafe","كافي"],
+     cores:[["بُن","Bunn"],["قهوة","Kaffa"],["رشفة","Rashfa"],["مزاج","Mazag"]],
+     tags:["قهوة تتعمل بحب","من أول رشفة تحس بالفرق","مكان تقعد فيه وتنسى الوقت","حاجة دافية على مودك"]},
+    {keys:["مطعم","أكل","اكل","food","restaurant","مشويات"],
+     cores:[["سفرة","Sofra"],["نار","Nar"],["لقمة","Loqma"],["طعم","Taam"]],
+     tags:["أكل بيتي بطعم البيت","كل لقمة ليها حكاية","الطعم اللي مش هتلاقيه غير هنا","بسيط، طازة، ومظبوط"]},
+    {keys:["حلويات","حلو","كيك","bakery sweets","sweets","جاتو"],
+     cores:[["سكر","Sokkar"],["حلاوة","Halawa"],["قطعة","Qetaa"],["عسل","Asal"]],
+     tags:["حلاوة تفرح القلب","كل قطعة تتحفظ بحب","طعم الذكريات","حلو من غير مبالغة"]},
+    {keys:["ملابس","لبس","أزياء","clothes","fashion","بوتيك"],
+     cores:[["قماش","Qomash"],["خيط","Khayt"],["لبس","Lebs"],["ستايل","Style"]],
+     tags:["لبسك بيقول عنك كل حاجة","ستايل بسيط وشيك","قطعة تعيش معاك سنين","مقاسك بالظبط"]},
+    {keys:["عطر","عطور","perfume","بخور"],
+     cores:[["عطر","Etr"],["ريحة","Riha"],["مسك","Mesk"],["بخور","Bakhour"]],
+     tags:["ريحتك هي توقيعك","عطر يفضل معاك اليوم كله","حاجة تفتكرك بيها","ريحة دافية وهادية"]},
+    {keys:["حلاق","باربر","barber","قص"],
+     cores:[["موس","Mous"],["قصّة","Qessa"],["مشط","Mesht"],["ستايل","Style"]],
+     tags:["قصّة تظبط مودك","دقة في كل تفصيلة","شغلك عندنا بالحس","قعدة ونضافة"]},
+    {keys:["جيم","رياضة","gym","فتنس","حديد"],
+     cores:[["حديد","Hadid"],["قوة","Qowa"],["نفس","Nafas"],["تمرين","Tamrin"]],
+     tags:["جسمك يستاهل","خطوة كل يوم","قوة من جوه","الحديد ما بيكدبش"]},
+    {keys:["موبايل","إلكترونيات","الكترونيات","phone","mobile","تك"],
+     cores:[["شاشة","Shasha"],["شحن","Shahn"],["فولت","Volt"],["تك","Tech"]],
+     tags:["كل حاجة إلكترونية في مكان واحد","صيانة تتحل مرة واحدة","سعر عدل وضمان","شغل نضيف"]},
+    {keys:["تصميم","برمجة","ويب","design","web","سوفتوير","كود"],
+     cores:[["بيكسل","Pixel"],["كود","Code"],["سكتش","Sketch"],["فكرة","Fekra"]],
+     tags:["بنعمل الفكرة شكل","تصميم يبيع","من الفكرة للتنفيذ","شغل نظيف في وقته"]},
+    {keys:["تصوير","فوتوغرافي","photo","كاميرا"],
+     cores:[["عدسة","Adasa"],["ضوء","Daw"],["لقطة","Loqta"],["فلاش","Flash"]],
+     tags:["لحظة تفضل معاك","ضوء صح وفرق كبير","تفاصيل ما تتفوتش","صورة تحكي"]},
+    {keys:["مخبز","فرن","عيش","bakery","خبز"],
+     cores:[["عجين","Agin"],["فرن","Forn"],["رغيف","Raghif"],["خبز","Khobz"]],
+     tags:["طازة من الفرن","ريحة الخبز في الصبح","عجين بيتخمر على مهله","كل يوم طازة"]},
+    {keys:["عصير","عصائر","juice","كوكتيل","سموذي"],
+     cores:[["عصير","Asir"],["فريش","Fresh"],["ليمون","Lamoun"],["مزاج","Mazag"]],
+     tags:["فريش ومظبوط","انعاش في كل كوباية","فواكه بتتقطع قدامك","حاجة تظبط يومك"]},
+    {keys:["مكتبة","قرطاسية","stationery","ورق","قلم"],
+     cores:[["ورق","Waraq"],["قلم","Qalam"],["كراسة","Karasa"],["حبر","Hebr"]],
+     tags:["كل اللي محتاجه في مكان","أدوات بتحب تكتب بيها","حاجة نضيفة وسعرها عدل","للطلبة والشغل"]},
+    {keys:["هدايا","جيفت","gift","هدية"],
+     cores:[["هدية","Hedeya"],["ربطة","Rabta"],["مناسبة","Monasaba"],["مفاجأة","Mofagaa"]],
+     tags:["هدية تفضل في الذاكرة","تغليف يفرح قبل الهدية","حاجة تليق بكل مناسبة","اختار بذوق"]},
+    {keys:["أثاث","اثاث","furniture","موبيليا"],
+     cores:[["خشب","Khashab"],["بيت","Beit"],["ركن","Rokn"],["طراز","Tiraz"]],
+     tags:["بيتك يستاهل أحسن","خشب يعيش","تفصيل على مقاسك","راحة في كل تفصيلة"]},
+    {keys:["بشرة","سكن كير","skincare","عناية"],
+     cores:[["بشرة","Bashra"],["نضارة","Nadara"],["صفا","Safa"],["لمعة","Lamaa"]],
+     tags:["بشرتك أولاً","روتين بسيط ونتيجة","مكونات طبيعية","عناية تفرق فعلاً"]},
+    {keys:["ألعاب","العاب","games","بلاي","أركيد"],
+     cores:[["لعبة","Loba"],["أركيد","Arcade"],["نرد","Nard"],["تحدي","Tahady"]],
+     tags:["وقت يعدي بسرعة","تحدي مع صحابك","لعب بلا حدود","متعة من أول جولة"]}
+  ];
+
+  var PREFIXES = ["دار","بيت","ركن","لمّة","حكاية","ستوديو"];
+  var AR_SUFFIX = ["هاوس","لاب","ستور"];
+  var EN_SUFFIX = ["Lab","Studio","House","Co."];
+
+  var PALETTES = {
+    modern:[
+      {colors:[["#0F172A","كحلي غامق"],["#3B82F6","أزرق"],["#F8FAFC","أبيض مائل"],["#22D3EE","سماوي"]],
+       why:"الألوان باردة ونضيفة، وباينة جداً على شاشة الموبايل."},
+      {colors:[["#111827","أسود ناعم"],["#6C4CF1","بنفسجي"],["#FFFFFF","أبيض"],["#A78BFA","بنفسجي فاتح"]],
+       why:"بنفسجي على أسود — شكل تكنولوجي وحديث من غير زحمة."},
+      {colors:[["#052E2B","أخضر غامق"],["#10B981","أخضر"],["#F9FAFB","أوف وايت"],["#FBBF24","أصفر"]],
+       why:"أخضر هادي مع لمسة أصفر — إحساس طازة وثقة."}
+    ],
+    luxury:[
+      {colors:[["#111111","أسود"],["#C9A227","ذهبي"],["#F5F1E8","كريمي"],["#4A3F35","بني غامق"]],
+       why:"أسود وذهبي — كلاسيكي وفخم وبيفضل شكله حلو مع الوقت."},
+      {colors:[["#1B1B2F","كحلي غامق"],["#E8C39E","نحاسي"],["#FBF8F3","أوف وايت"],["#6B4E3D","بني"]],
+       why:"درجات النحاسي بتدي إحساس راقي من غير مبالغة."}
+    ],
+    minimal:[
+      {colors:[["#111827","أسود"],["#FFFFFF","أبيض"],["#9CA3AF","رمادي"],["#EF4444","أحمر"]],
+       why:"أسود وأبيض ورمادي، ولمسة لون واحدة بس — بسيط وواضح."},
+      {colors:[["#1F2937","رمادي غامق"],["#F3F4F6","رمادي فاتح"],["#FFFFFF","أبيض"],["#2563EB","أزرق"]],
+       why:"رمادي هادي مع أزرق واحد — سهل يتطبع ويتحط في أي مكان."}
+    ],
+    fun:[
+      {colors:[["#FF6B6B","مرجاني"],["#FFD93D","أصفر"],["#4D96FF","أزرق"],["#6BCB77","أخضر"]],
+       why:"ألوان فريحة بتبان من بعيد وبتفرح — مناسبة للسوشيال."},
+      {colors:[["#F72585","وردي قوي"],["#7209B7","بنفسجي"],["#4CC9F0","سماوي"],["#FFE66D","أصفر"]],
+       why:"ألوان قوية ومبهجة — بتخلي الناس تقف عند البوست."}
+    ]
+  };
+
+  var WHY_NAME = {
+    ar:"الاسم عربي قصير وسهل يتقال ويتكتب، والناس بتفتكره بسرعة.",
+    latin:"الاسم إنجليزي قصير وحديث — سهل يتحط في لوجو ويطلع دومين.",
+    mix:"الاسم عربي وفيه كلمة مألوفة، فالناس تحس إنه ليك انت."
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { biz:"", city:"", style:"modern", used:{}, ideas:[] };
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function norm(s){ return (s||"").trim().toLowerCase(); }
+  function isArabic(s){ return /[\u0600-\u06FF]/.test(s||""); }
+  function slug(s){ return norm(s).replace(/[^a-z0-9]+/g,""); }
+
+  function findType(text){
+    var t = norm(text);
+    if(!t) return null;
+    for(var i=0;i<TYPES.length;i++){
+      for(var k=0;k<TYPES[i].keys.length;k++){
+        if(t.indexOf(norm(TYPES[i].keys[k]))>-1) return TYPES[i];
+      }
+    }
+    return null;
+  }
+
+  function coreFor(biz, type){
+    if(type) return pick(type.cores);
+    if(isArabic(biz)) return [biz.trim(), ""];
+    return ["", biz.trim().replace(/\s+/g," ")];
+  }
+
+  function nameCandidates(core, style){
+    var ar = core[0], en = core[1], out = [];
+    if(style==="modern" && en){
+      out.push({name:en, latin:en, kind:"latin"});
+      out.push({name:en+" "+pick(EN_SUFFIX), latin:en, kind:"latin"});
+    }
+    if(style==="luxury" && ar){
+      out.push({name:pick(["دار","بيت"])+" "+ar, latin:en||"", kind:"ar"});
+      out.push({name:ar, latin:en||"", kind:"ar"});
+    }
+    if(style==="minimal"){
+      if(en) out.push({name:en, latin:en, kind:"latin"});
+      if(ar) out.push({name:ar, latin:en||"", kind:"ar"});
+    }
+    if(style==="fun" && ar){
+      out.push({name:pick(["لمّة","حكاية","ركن"])+" "+ar, latin:en||"", kind:"mix"});
+      out.push({name:ar+" "+pick(AR_SUFFIX), latin:en||"", kind:"mix"});
+    }
+    if(ar){
+      out.push({name:pick(PREFIXES)+" "+ar, latin:en||"", kind:"ar"});
+      out.push({name:ar, latin:en||"", kind:"ar"});
+    }
+    if(en){
+      out.push({name:en, latin:en, kind:"latin"});
+      out.push({name:en+" "+pick(EN_SUFFIX), latin:en, kind:"latin"});
+    }
+    return out;
+  }
+
+  function buildOffline(biz, city, style){
+    var type = findType(biz);
+    var ideas = [];
+    var pal = PALETTES[style];
+    var guard = 0;
+    while(ideas.length < 3 && guard < 40){
+      guard++;
+      var core = coreFor(biz, type);
+      if(!core[0] && !core[1]) return [];
+      var cands = nameCandidates(core, style);
+      var pickd = null;
+      for(var i=0;i<cands.length;i++){
+        if(!state.used[cands[i].name]){ pickd = cands[i]; break; }
+      }
+      if(!pickd) continue;
+      state.used[pickd.name] = true;
+      var tagline = type ? pick(type.tags) : pick([
+        "جودة تحسها من أول مرة",
+        "اسم على مسمى",
+        "بساطة… بس بفرق",
+        "شغل نضيف في وقته"
+      ]);
+      var palette = pick(pal);
+      var why = (WHY_NAME[pickd.kind]||WHY_NAME.mix) + " " + palette.why;
+      if(city && city.trim()){
+        why += " ومناسب لسوق " + city.trim() + ".";
+      }
+      ideas.push({
+        name: pickd.name,
+        latin: pickd.kind==="latin" ? "" : (pickd.latin||""),
+        tagline: tagline,
+        colors: palette.colors,
+        why: why,
+        domain: (pickd.latin ? slug(pickd.latin) : "") + (Math.random()>.5 ? ".com" : ".eg")
+      });
+    }
+    return ideas;
+  }
+
+  function geminiPrompt(biz, city, style){
+    var styleLabel = (STYLES.filter(function(s){return s.id===style;})[0]||{}).label || "حديث";
+    return "انت خبير براندنج. اعمل ٣ أفكار براند لمشروع نوعه: \"" + biz + "\"" +
+      (city ? " في مدينة \"" + city + "\"" : "") +
+      " والستايل المطلوب: " + styleLabel + ".\n" +
+      "لكل فكرة: اسم قصير سهل النطق (عربي أو إنجليزي حسب الستايل)، شعار جملة واحدة بالعامية المصرية، ٤ ألوان (hex + اسم اللون بالعربي)، وسطر واحد يشرح ليه الاسم والألوان مناسبين.\n" +
+      "ممنوع تكرار الأسماء. الأسماء تبقى جديدة ومش أسماء مشهورة موجودة بالفعل.";
+  }
+
+  function buildGemini(biz, city, style, key){
+    var body = {
+      contents:[{ parts:[{ text: geminiPrompt(biz, city, style) }] }],
+      generationConfig:{
+        temperature:1.0,
+        responseMimeType:"application/json",
+        responseSchema:{
+          type:"OBJECT",
+          properties:{
+            ideas:{ type:"ARRAY", items:{ type:"OBJECT",
+              properties:{
+                name:{type:"STRING"},
+                latin:{type:"STRING"},
+                tagline:{type:"STRING"},
+                why:{type:"STRING"},
+                domain:{type:"STRING"},
+                colors:{ type:"ARRAY", items:{ type:"OBJECT",
+                  properties:{ hex:{type:"STRING"}, name:{type:"STRING"} },
+                  required:["hex","name"] } }
+              },
+              required:["name","tagline","why","colors"] } }
+          },
+          required:["ideas"]
+        }
+      }
+    };
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body)
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error(r.status + " " + t.slice(0,180)); });
+      return r.json();
+    }).then(function(data){
+      var txt = "";
+      try{
+        txt = data.candidates[0].content.parts.map(function(p){return p.text||"";}).join("");
+      }catch(e){ throw new Error("رد غير متوقع من Gemini"); }
+      var parsed = JSON.parse(txt);
+      if(!parsed.ideas || !parsed.ideas.length) throw new Error("مفيش أفكار في الرد");
+      return parsed.ideas.slice(0,3).map(function(it){
+        return {
+          name: it.name || "",
+          latin: it.latin || "",
+          tagline: it.tagline || "",
+          colors: (it.colors||[]).slice(0,4).map(function(c){
+            return [ (c.hex||"").trim(), c.name || "" ];
+          }),
+          why: it.why || "",
+          domain: it.domain || ""
+        };
+      });
+    });
+  }
+
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt != null) n.textContent = txt;
+    return n;
+  }
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+
+  function copyText(txt){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(txt).then(function(){ toast("اتنسخ ✓"); },
+        function(){ legacyCopy(txt); });
+    }
+    legacyCopy(txt);
+  }
+  function legacyCopy(txt){
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("اتنسخ ✓"); }catch(e){ toast("مش قادر ينسخ"); }
+    document.body.removeChild(ta);
+  }
+
+  function ideaText(it){
+    var cols = it.colors.map(function(c){ return c[0]; }).join("  ");
+    return "اسم البراند: " + it.name +
+      (it.latin ? " (" + it.latin + ")" : "") +
+      "\nالشعار: " + it.tagline +
+      "\nالألوان: " + cols +
+      "\nليه: " + it.why +
+      (it.domain ? "\nدومين مقترح: " + it.domain : "");
+  }
+
+  var AR_NUM = ["١","٢","٣"];
+
+  function render(ideas){
+    var box = $("results");
+    box.innerHTML = "";
+    $("secTitle").style.display = ideas.length ? "flex" : "none";
+    if(!ideas.length){
+      box.appendChild(el("p","hint","اكتب نوع نشاطك الأول."));
+      return;
+    }
+    ideas.forEach(function(it, idx){
+      var card = el("article","idea");
+      card.style.animationDelay = (idx * 70) + "ms";
+      card.appendChild(el("div","num",AR_NUM[idx] || String(idx+1)));
+      card.appendChild(el("h2",null,it.name));
+      if(it.latin) card.appendChild(el("div","latin",it.latin));
+      card.appendChild(el("p","tag",it.tagline));
+
+      var pal = el("div","pal");
+      it.colors.forEach(function(c){
+        var b = el("button","sw");
+        b.type = "button";
+        var sw = document.createElement("i");
+        sw.style.background = c[0];
+        b.appendChild(sw);
+        b.appendChild(el("b",null,c[1]));
+        b.appendChild(el("u",null,c[0].replace(/^#/,"")));
+        b.addEventListener("click", function(){
+          copyText(c[0] + "  " + c[1]);
+        });
+        pal.appendChild(b);
+      });
+      card.appendChild(pal);
+
+      var why = el("p","why");
+      var sp = el("span",null,"ليه؟ ");
+      why.appendChild(sp);
+      why.appendChild(document.createTextNode(it.why));
+      card.appendChild(why);
+
+      if(it.domain) card.appendChild(el("div","dom","دومين مقترح: " + it.domain));
+
+      var acts = el("div","acts");
+      var b1 = el("button","primary",null,"نسخ الفكرة");
+      b1.addEventListener("click", function(){ copyText(ideaText(it)); });
+      var b2 = el("button",null,null,"فكرة تانية");
+      b2.addEventListener("click", function(){ generate(true); });
+      acts.appendChild(b1); acts.appendChild(b2);
+      card.appendChild(acts);
+
+      box.appendChild(card);
+    });
+  }
+
+  function setStatus(live, txt){
+    $("dot").className = "dot" + (live ? " live" : "");
+    $("statusText").textContent = txt;
+  }
+
+  function generate(append){
+    var biz = $("biz").value.trim();
+    var city = $("city").value.trim();
+    if(!biz){ $("biz").focus(); toast("اكتب نوع النشاط الأول"); return; }
+    state.biz = biz; state.city = city;
+    try{ localStorage.setItem("bg_biz", biz); localStorage.setItem("bg_city", city); }catch(e){}
+
+    var key = "";
+    try{ key = localStorage.getItem("bg_key") || ""; }catch(e){}
+
+    var btn = $("gen");
+    btn.disabled = true;
+
+    if(!key){
+      render(buildOffline(biz, city, state.style));
+      setStatus(false, "شغّال من غير مفتاح — أفكار جاهزة على طول");
+      btn.disabled = false;
+      return;
+    }
+
+    setStatus(true, "بيسأل Gemini…");
+    btn.textContent = "بيجهّز…";
+    buildGemini(biz, city, state.style, key).then(function(ideas){
+      render(ideas);
+      setStatus(true, "متصل بـ Gemini");
+    }).catch(function(err){
+      render(buildOffline(biz, city, state.style));
+      setStatus(false, "المفتاح مش شغّال — دي أفكار جاهزة");
+      toast("المفتاح مش شغّال، جبتلك أفكار جاهزة");
+      console.warn("gemini:", err && err.message);
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "طلّع أفكار";
+    });
+  }
+
+  function initChips(){
+    var bizChips = ["كافيه","مطعم","ملابس","عطور","حلويات","جيم","تصميم"];
+    var bc = $("bizChips");
+    bizChips.forEach(function(w){
+      var b = el("button","chip",w);
+      b.type = "button";
+      b.addEventListener("click", function(){
+        $("biz").value = w;
+        Array.prototype.forEach.call(bc.children, function(c){ c.classList.remove("on"); });
+        b.classList.add("on");
+      });
+      bc.appendChild(b);
+    });
+
+    var sc = $("styleChips");
+    STYLES.forEach(function(s){
+      var b = el("button","chip" + (s.id===state.style ? " on" : ""), s.label);
+      b.type = "button";
+      b.dataset.style = s.id;
+      b.addEventListener("click", function(){
+        state.style = s.id;
+        Array.prototype.forEach.call(sc.children, function(c){ c.classList.remove("on"); });
+        b.classList.add("on");
+        try{ localStorage.setItem("bg_style", s.id); }catch(e){}
+      });
+      sc.appendChild(b);
+    });
+  }
+
+  function initKey(){
+    var dlg = $("keyDlg");
+    $("openKey").addEventListener("click", function(){
+      try{ $("keyInput").value = localStorage.getItem("bg_key") || ""; }catch(e){}
+      if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+    });
+    $("saveKey").addEventListener("click", function(){
+      var v = $("keyInput").value.trim();
+      try{
+        if(v) localStorage.setItem("bg_key", v); else localStorage.removeItem("bg_key");
+      }catch(e){}
+      if(dlg.close) dlg.close();
+      toast(v ? "المفتاح اتحفظ على تليفونك" : "المفتاح اتمسح");
+      setStatus(!!v, v ? "متصل بـ Gemini" : "شغّال من غير مفتاح — أفكار جاهزة على طول");
+    });
+    $("clearKey").addEventListener("click", function(){
+      try{ localStorage.removeItem("bg_key"); }catch(e){}
+      $("keyInput").value = "";
+      toast("المفتاح اتمسح");
+    });
+  }
+
+  function init(){
+    initChips();
+    initKey();
+
+    try{
+      var b = localStorage.getItem("bg_biz"); if(b) $("biz").value = b;
+      var c = localStorage.getItem("bg_city"); if(c) $("city").value = c;
+      var s = localStorage.getItem("bg_style");
+      if(s && PALETTES[s]){
+        state.style = s;
+        Array.prototype.forEach.call($("styleChips").children, function(ch){
+          ch.classList.toggle("on", ch.dataset.style === s);
+        });
+      }
+      var k = localStorage.getItem("bg_key");
+      if(k) setStatus(true, "متصل بـ Gemini");
+    }catch(e){}
+
+    $("gen").addEventListener("click", function(){ generate(false); });
+    $("biz").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); generate(false); }
+    });
+    $("city").addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); generate(false); }
+    });
+
+    if($("biz").value) generate(false);
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
