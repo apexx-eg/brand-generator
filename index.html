@@ -100,6 +100,20 @@
   }
   .acts button.primary{background:#F1EDFF;border-color:#D8CDFF;color:var(--brand)}
   .acts button:active{transform:scale(.98)}
+
+  /* ---- اللوجو ---- */
+  .logo{margin:0 0 12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#F8F7FD}
+  .logo canvas{display:block;width:100%;height:auto}
+  .logobar{display:flex;gap:8px;margin-top:10px}
+  .logobar button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;
+    font-family:inherit;font-size:13px;font-weight:700;color:#3B3852;cursor:pointer}
+  .logobar button.primary{background:#141322;border-color:#141322;color:#fff}
+  .logobar button:active{transform:scale(.98)}
+  .logobar button[disabled]{opacity:.6}
+  .aiwrap{margin-top:10px}
+  .aiimg{display:block;width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+  .aiwrap button{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+    padding:10px;font-family:inherit;font-size:13px;font-weight:700;color:#3B3852;cursor:pointer}
   .foot{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted)}
   .foot button{background:none;border:0;color:var(--brand);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px}
   .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55}
@@ -127,9 +141,9 @@
 <header>
   <div class="wrap">
     <div class="brandline"><span class="mark">✦</span> مولّد البراند</div>
-    <h1>اسم وشعار وألوان<br>لمشروعك في ثانية</h1>
-    <p>اكتب نشاطك، اختار الستايل، وطلّع ٣ أفكار براند جاهزة.</p>
-    <div class="kicker">✦ اسم + شعار + لوحة ألوان</div>
+    <h1>اسم ولوجو وألوان<br>لمشروعك في ثانية</h1>
+    <p>اكتب نشاطك، اختار الستايل، وطلّع ٣ أفكار براند — اسم ولوجو وألوان جاهزين للتحميل.</p>
+    <div class="kicker">✦ اسم + لوجو + لوحة ألوان</div>
   </div>
 </header>
 
@@ -487,6 +501,261 @@
     document.body.removeChild(ta);
   }
 
+
+  /* ---------- اللوجو ---------- */
+  var MARKS = ["tile","badge","geo","arch"];
+  var logos = [];
+  var FONT = "Cairo, system-ui, -apple-system, sans-serif";
+
+  function getKey(){ try{ return localStorage.getItem("bg_key") || ""; }catch(e){ return ""; } }
+
+  function hex2rgb(h){
+    h = (h||"#000000").replace("#","");
+    if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var n = parseInt(h.slice(0,6),16);
+    if(isNaN(n)) n = 0;
+    return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+  }
+  function lum(hex){
+    var c = hex2rgb(hex);
+    var f = function(v){ v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
+    return 0.2126*f(c.r) + 0.7152*f(c.g) + 0.0722*f(c.b);
+  }
+  function mixHex(a,b,t){
+    var x = hex2rgb(a), y = hex2rgb(b);
+    var m = function(p,q){ return Math.round(p + (q-p)*t); };
+    var h = function(v){ v = v.toString(16); return v.length<2 ? "0"+v : v; };
+    return "#" + h(m(x.r,y.r)) + h(m(x.g,y.g)) + h(m(x.b,y.b));
+  }
+  function onColor(hex){ return lum(hex) > 0.6 ? "#141322" : "#FFFFFF"; }
+  function contrast(a,b){
+    var l1 = lum(a), l2 = lum(b);
+    if(l1 < l2){ var t = l1; l1 = l2; l2 = t; }
+    return (l1+0.05)/(l2+0.05);
+  }
+  function paletteOf(it){
+    var cols = (it && it.colors && it.colors.length) ? it.colors : [["#6C4CF1",""],["#141322",""],["#F8FAFC",""],["#22D3EE",""]];
+    var out = [];
+    for(var i=0;i<4;i++){ out.push((cols[i] && cols[i][0]) ? cols[i][0] : (cols[0] && cols[0][0]) || "#6C4CF1"); }
+    return out;
+  }
+  function bgOf(cols){
+    var best = null, bl = -1;
+    for(var i=0;i<cols.length;i++){ var l = lum(cols[i]); if(l > bl){ bl = l; best = cols[i]; } }
+    return bl >= 0.7 ? best : "#F8F7FD";
+  }
+  function inkOf(cols, bg){
+    var best = null, bl = 2;
+    for(var i=0;i<cols.length;i++){ var l = lum(cols[i]); if(l < bl){ bl = l; best = cols[i]; } }
+    return (best && contrast(best,bg) > 4) ? best : "#141322";
+  }
+  function initialsOf(it){
+    var src = (it.name || it.latin || "?").trim();
+    var words = src.split(/\s+/).filter(Boolean);
+    if(words.length > 1) return words.slice(0,2).map(function(w){ return w.charAt(0); }).join(" ");
+    return src.charAt(0);
+  }
+  function rr(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); return; }
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();
+  }
+  function fitFont(ctx, txt, weight, size, maxW, min){
+    var fs = size;
+    ctx.font = weight + " " + fs + "px " + FONT;
+    while(fs > (min||12) && ctx.measureText(txt).width > maxW){
+      fs -= Math.max(1, Math.round(size*0.04));
+      ctx.font = weight + " " + fs + "px " + FONT;
+    }
+    return fs;
+  }
+
+  function drawMark(ctx, o){
+    var x = o.x, y = o.y, S = o.s, c = o.cols, v = o.v;
+    var p1 = c[1], p2 = c[3], p3 = c[2];
+    ctx.save();
+    if(v === "tile"){
+      ctx.fillStyle = p1; rr(ctx,x,y,S,S,S*0.26); ctx.fill();
+      ctx.fillStyle = p2; rr(ctx,x+S*0.16,y+S*0.76,S*0.68,S*0.09,S*0.045); ctx.fill();
+    } else if(v === "badge"){
+      ctx.fillStyle = p1; ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.5,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = p2; ctx.lineWidth = Math.max(1,S*0.05);
+      ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.385,0,Math.PI*2); ctx.stroke();
+    } else if(v === "geo"){
+      ctx.save(); ctx.translate(x+S/2,y+S/2); ctx.rotate(Math.PI/4);
+      ctx.fillStyle = p2; var q = S*0.66; ctx.fillRect(-q/2,-q/2,q,q); ctx.restore();
+      ctx.fillStyle = p1; ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.365,0,Math.PI*2); ctx.fill();
+    } else {
+      var w = S*0.8, h = S*0.92, ax = x+(S-w)/2, ay = y+(S-h);
+      ctx.fillStyle = p1;
+      ctx.beginPath();
+      ctx.moveTo(ax,ay+h); ctx.lineTo(ax,ay+w/2);
+      ctx.arc(ax+w/2,ay+w/2,w/2,Math.PI,0);
+      ctx.lineTo(ax+w,ay+h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = p2; ctx.fillRect(ax,ay+h-S*0.11,w,S*0.11);
+    }
+    var txt = o.initials;
+    var fs = S*0.4;
+    if(txt.length > 2) fs = S*0.31;
+    ctx.fillStyle = onColor(p1);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var maxW = S*0.62;
+    fitFont(ctx, txt, "800", fs, maxW, 8);
+    var cy = y + S/2;
+    if(v === "tile") cy = y + S*0.44;
+    if(v === "arch") cy = y + S*0.55;
+    ctx.fillText(txt, x+S/2, cy);
+    ctx.restore();
+  }
+
+  function drawLockup(ctx, it, variant, W, H){
+    var cols = paletteOf(it), bg = bgOf(cols), ink = inkOf(cols,bg);
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+    var ar = isArabic(it.name);
+    var S = H*0.56, pad = H*0.15;
+    var ix = ar ? W - pad - S : pad;
+    drawMark(ctx, {x:ix, y:(H-S)/2, s:S, cols:cols, v:variant, initials:initialsOf(it)});
+    var tx = ar ? W - pad - S - H*0.13 : pad + S + H*0.13;
+    var maxW = W - S - pad*3;
+    ctx.direction = ar ? "rtl" : "ltr";
+    ctx.textAlign = ar ? "right" : "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = ink;
+    fitFont(ctx, it.name, "800", H*0.25, maxW, 14);
+    ctx.fillText(it.name, tx, H*0.54);
+    var sub = it.latin || (it.domain || "").replace(/\..*$/,"");
+    if(sub){
+      ctx.fillStyle = mixHex(ink,bg,0.45);
+      fitFont(ctx, sub, "600", H*0.105, maxW, 9);
+      ctx.fillText(sub, tx, H*0.74);
+    }
+  }
+
+  function paintLogo(lg){
+    var W = 660, H = 300;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    lg.cv.width = Math.round(W*dpr); lg.cv.height = Math.round(H*dpr);
+    var ctx = lg.cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    drawLockup(ctx, lg.it, lg.variant, W, H);
+  }
+
+  function drawSquare(ctx, it, variant, S){
+    var cols = paletteOf(it), bg = bgOf(cols), ink = inkOf(cols,bg);
+    ctx.fillStyle = bg; ctx.fillRect(0,0,S,S);
+    var m = S*0.34, ix = (S-m)/2, iy = S*0.15;
+    drawMark(ctx, {x:ix, y:iy, s:m, cols:cols, v:variant, initials:initialsOf(it)});
+    var ar = isArabic(it.name);
+    ctx.direction = ar ? "rtl" : "ltr";
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = ink;
+    fitFont(ctx, it.name, "800", S*0.105, S*0.82, 20);
+    ctx.fillText(it.name, S/2, S*0.665);
+    var sub = it.latin || "";
+    if(sub){
+      ctx.fillStyle = mixHex(ink,bg,0.42);
+      fitFont(ctx, sub, "600", S*0.042, S*0.7, 12);
+      ctx.fillText(sub, S/2, S*0.735);
+    }
+  }
+
+  function withFonts(cb){
+    if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+      document.fonts.ready.then(function(){ try{ cb(); }catch(e){ console.warn(e); } });
+    } else { try{ cb(); }catch(e){} }
+  }
+
+  function downloadLogo(lg){
+    withFonts(function(){
+      var S = 1200;
+      var cv = document.createElement("canvas");
+      cv.width = S; cv.height = S;
+      drawSquare(cv.getContext("2d"), lg.it, lg.variant, S);
+      var name = (slug(lg.it.latin || "") || slug(lg.it.name) || "brand") + "-logo.png";
+      var done = function(blob){
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
+        toast("اللوجو اتحمّل ✓");
+      };
+      if(cv.toBlob){ cv.toBlob(done, "image/png"); }
+      else {
+        var a2 = document.createElement("a");
+        a2.href = cv.toDataURL("image/png"); a2.download = name;
+        document.body.appendChild(a2); a2.click(); a2.remove();
+        toast("اللوجو اتحمّل ✓");
+      }
+    });
+  }
+
+  function saveDataUrl(src, filename){
+    try{
+      fetch(src).then(function(r){ return r.blob(); }).then(function(b){
+        var url = URL.createObjectURL(b);
+        var a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
+        toast("اتحمّل ✓");
+      }).catch(function(){
+        var a = document.createElement("a");
+        a.href = src; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    }catch(e){ toast("افتح الصورة واضغط عليها مطولاً واحفظها"); }
+  }
+
+  function aiLogo(lg, btn){
+    var key = getKey();
+    if(!key){ toast("حط مفتاح Gemini الأول"); return; }
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = "بيتعمل…";
+    var cols = paletteOf(lg.it).join(", ");
+    var prompt = "Design a professional flat vector logo icon for a brand named \"" + lg.it.name + "\". " +
+      (lg.it.tagline ? "Brand promise: " + lg.it.tagline + ". " : "") +
+      "Use mainly these colors: " + cols + ". Simple geometric brand mark, centered, bold shapes, high contrast, " +
+      "clean flat background, no text, no letters, no mockup, vector style, suitable for a phone app icon.";
+    fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }], generationConfig:{ responseModalities:["TEXT","IMAGE"] } })
+    }).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error(r.status + " " + t.slice(0,140)); });
+      return r.json();
+    }).then(function(d){
+      var parts = (((d.candidates||[])[0]||{}).content||{}).parts || [];
+      var img = null;
+      for(var i=0;i<parts.length;i++){
+        if(parts[i].inlineData && parts[i].inlineData.data){ img = parts[i].inlineData; break; }
+      }
+      if(!img) throw new Error("مفيش صورة في الرد");
+      var src = "data:" + (img.mimeType || "image/png") + ";base64," + img.data;
+      var wrap = el("div","aiwrap");
+      var im = document.createElement("img");
+      im.className = "aiimg"; im.src = src; im.alt = "لوجو من Gemini";
+      var b = el("button",null,"حمّل صورة الـ AI");
+      b.type = "button";
+      b.addEventListener("click", function(){ saveDataUrl(src, (slug(lg.it.latin||"")||"brand") + "-ai-logo.png"); });
+      wrap.appendChild(im); wrap.appendChild(b);
+      if(lg.aiWrap && lg.aiWrap.parentNode) lg.aiWrap.parentNode.removeChild(lg.aiWrap);
+      lg.card.appendChild(wrap);
+      lg.aiWrap = wrap;
+      toast("الـ AI عمل لوجو ✓");
+    }).catch(function(err){
+      toast("الـ AI مش شغّال على المفتاح ده — اللوجو العادي شغال");
+      console.warn("ai logo:", err && err.message);
+    }).then(function(){
+      btn.disabled = false; btn.textContent = old;
+    });
+  }
+
   function ideaText(it){
     var cols = it.colors.map(function(c){ return c[0]; }).join("  ");
     return "اسم البراند: " + it.name +
@@ -494,7 +763,8 @@
       "\nالشعار: " + it.tagline +
       "\nالألوان: " + cols +
       "\nليه: " + it.why +
-      (it.domain ? "\nدومين مقترح: " + it.domain : "");
+      (it.domain ? "\nدومين مقترح: " + it.domain : "") +
+      "\n(فيه لوجو PNG جاهز للتحميل في نفس الكارت)";
   }
 
   var AR_NUM = ["١","٢","٣"];
@@ -502,6 +772,7 @@
   function render(ideas){
     var box = $("results");
     box.innerHTML = "";
+    logos = [];
     $("secTitle").style.display = ideas.length ? "flex" : "none";
     if(!ideas.length){
       box.appendChild(el("p","hint","اكتب نوع نشاطك الأول."));
@@ -511,9 +782,21 @@
       var card = el("article","idea");
       card.style.animationDelay = (idx * 70) + "ms";
       card.appendChild(el("div","num",AR_NUM[idx] || String(idx+1)));
+
       card.appendChild(el("h2",null,it.name));
       if(it.latin) card.appendChild(el("div","latin",it.latin));
       card.appendChild(el("p","tag",it.tagline));
+
+      var logo = el("div","logo");
+      var cv = document.createElement("canvas");
+      cv.setAttribute("role","img");
+      cv.setAttribute("aria-label","لوجو " + it.name);
+      logo.appendChild(cv);
+      card.appendChild(logo);
+
+      var lg = { cv:cv, it:it, variant: idx % MARKS.length, card:card, aiWrap:null };
+      paintLogo(lg);
+      logos.push(lg);
 
       var pal = el("div","pal");
       it.colors.forEach(function(c){
@@ -539,6 +822,27 @@
 
       if(it.domain) card.appendChild(el("div","dom","دومين مقترح: " + it.domain));
 
+      var lbar = el("div","logobar");
+      var dl = el("button","primary","حمّل اللوجو PNG");
+      dl.type = "button";
+      dl.addEventListener("click", function(){ downloadLogo(lg); });
+      lbar.appendChild(dl);
+      var alt = el("button",null,"شكل تاني");
+      alt.type = "button";
+      alt.addEventListener("click", function(){
+        lg.variant = (lg.variant + 1) % MARKS.length;
+        paintLogo(lg);
+        toast("شكل اللوجو اتغير");
+      });
+      lbar.appendChild(alt);
+      if(getKey()){
+        var aib = el("button",null,"لوجو بالـ AI");
+        aib.type = "button";
+        aib.addEventListener("click", function(){ aiLogo(lg, aib); });
+        lbar.appendChild(aib);
+      }
+      card.appendChild(lbar);
+
       var acts = el("div","acts");
       var b1 = el("button","primary","نسخ الفكرة");
       b1.addEventListener("click", function(){ copyText(ideaText(it)); });
@@ -548,6 +852,9 @@
       card.appendChild(acts);
 
       box.appendChild(card);
+    });
+    withFonts(function(){
+      for(var i=0;i<logos.length;i++) paintLogo(logos[i]);
     });
     scrollToResults();
   }
@@ -636,14 +943,1035 @@
       try{ $("keyInput").value = localStorage.getItem("bg_key") || ""; }catch(e){}
       if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
     });
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6C4CF1">
+<title>مولّد البراند</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F5FB;
+    --card:#FFFFFF;
+    --ink:#141322;
+    --muted:#6C6A80;
+    --line:#E7E4F2;
+    --brand:#6C4CF1;
+    --brand-2:#FF7A59;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Cairo","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    background:var(--bg);color:var(--ink);
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px}
+  header{
+    background:linear-gradient(155deg,#5B3BE8 0%,#7C4DF5 42%,#B85CF0 72%,#FF7A59 140%);
+    color:#fff;padding:22px 0 56px;border-radius:0 0 30px 30px;
+    position:relative;overflow:hidden;isolation:isolate;
+  }
+  header:before,header:after{content:"";position:absolute;border-radius:50%;z-index:-1}
+  header:before{width:260px;height:260px;background:rgba(255,255,255,.13);top:-120px;left:-70px}
+  header:after{width:170px;height:170px;background:rgba(255,255,255,.10);bottom:-90px;right:-40px}
+  .brandline{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:.2px}
+  .mark{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:17px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  h1{font-size:29px;line-height:1.32;margin:16px 0 8px;font-weight:800;letter-spacing:-.6px}
+  header p{margin:0;opacity:.92;font-size:14.5px;max-width:32ch;line-height:1.65}
+  .kicker{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;margin-top:16px}
+  main{margin-top:-36px;position:relative;z-index:2}
+  .card{background:var(--card);border-radius:var(--radius);padding:18px;
+    box-shadow:0 8px 30px rgba(24,20,60,.08);border:1px solid var(--line)}
+  label.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 7px}
+  label.lbl:first-child{margin-top:0}
+  input[type=text],input[type=password]{
+    width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;
+    font-family:inherit;font-size:15.5px;color:var(--ink);background:#FBFAFF;outline:none;
+    transition:border-color .15s,background .15s;
+  }
+  input:focus{border-color:var(--brand);background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 14px;font-family:inherit;font-size:14px;color:#3B3852;cursor:pointer;
+    transition:all .15s;
+  }
+  .chip.on{background:#F1EDFF;border-color:#C9BBFF;color:var(--brand);font-weight:600}
+  .chip:active{transform:scale(.97)}
+  button.go{
+    width:100%;margin-top:18px;border:0;border-radius:16px;padding:15px;
+    font-family:inherit;font-size:17px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#6C4CF1,#8B5CF6);
+    box-shadow:0 10px 22px rgba(108,76,241,.32);
+  }
+  button.go:active{transform:translateY(1px)}
+  button.go[disabled]{opacity:.6;box-shadow:none}
+  .status{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:12px;justify-content:center}
+  .dot{width:7px;height:7px;border-radius:50%;background:#B9B5CC}
+  .dot.live{background:#22C55E}
+  .sec-title{display:flex;align-items:center;gap:8px;margin:24px 2px 12px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+  .sec-title:after{content:"";flex:1;height:1px;background:var(--line)}
+  .ideas{margin-top:0;display:flex;flex-direction:column;gap:14px}
+  .idea{position:relative;background:var(--card);border-radius:var(--radius);padding:18px 18px 16px;border:1px solid var(--line);
+    box-shadow:0 6px 22px rgba(24,20,60,.06);animation:pop .4s ease both}
+  .num{position:absolute;top:16px;left:16px;width:26px;height:26px;border-radius:9px;background:#F3F0FF;color:var(--brand);
+    display:grid;place-items:center;font-size:12.5px;font-weight:800}
+  .idea h2{padding-left:34px}
+  .sw u{display:block;font-size:10px;letter-spacing:.5px;color:#8E8AA3;text-decoration:none;direction:ltr;margin-top:2px;font-weight:600}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .idea h2{margin:0;font-size:23px;font-weight:800;letter-spacing:-.2px}
+  .latin{font-size:13px;color:var(--muted);letter-spacing:.4px;margin-top:1px;direction:ltr;text-align:right}
+  .tag{margin:9px 0 0;font-size:15px;color:#3B3852}
+  .pal{display:flex;gap:8px;margin-top:14px}
+  .sw{flex:1;border:0;padding:0;background:none;cursor:pointer;text-align:center;font-family:inherit}
+  .sw i{display:block;height:52px;border-radius:12px;border:1px solid rgba(0,0,0,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  .sw b{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:5px}
+  .why{margin:13px 0 0;font-size:13.5px;color:#4B4863;background:#FAF9FF;border-radius:12px;padding:10px 12px}
+  .why span{color:var(--brand);font-weight:700}
+  .dom{margin-top:9px;font-size:12.5px;color:var(--muted);direction:ltr;text-align:right}
+  .acts{display:flex;gap:8px;margin-top:14px}
+  .acts button{
+    flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;
+    font-family:inherit;font-size:13.5px;font-weight:600;color:#3B3852;cursor:pointer;
+  }
+  .acts button.primary{background:#F1EDFF;border-color:#D8CDFF;color:var(--brand)}
+  .acts button:active{transform:scale(.98)}
+
+  /* ---- اللوجو ---- */
+  .logo{margin:0 0 12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#F8F7FD}
+  .logo canvas{display:block;width:100%;height:auto}
+  .logobar{display:flex;gap:8px;margin-top:10px}
+  .logobar button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px;
+    font-family:inherit;font-size:13px;font-weight:700;color:#3B3852;cursor:pointer}
+  .logobar button.primary{background:#141322;border-color:#141322;color:#fff}
+  .logobar button:active{transform:scale(.98)}
+  .logobar button[disabled]{opacity:.6}
+  .aiwrap{margin-top:10px}
+  .aiimg{display:block;width:100%;border-radius:14px;border:1px solid var(--line);background:#fff}
+  .aiwrap button{width:100%;margin-top:8px;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+    padding:10px;font-family:inherit;font-size:13px;font-weight:700;color:#3B3852;cursor:pointer}
+  .errbox,.okbox{margin-top:10px;font-size:12.5px;line-height:1.6;border-radius:12px;padding:10px 12px;word-break:break-word}
+  .errbox{color:#8A1C1C;background:#FFF3F3;border:1px solid #FFD9D9;direction:ltr;text-align:left}
+  .okbox{color:#0F5132;background:#F0FFF6;border:1px solid #C8F0DA}
+  .errbox b,.okbox b{font-weight:800}
+  .foot{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted)}
+  .foot button{background:none;border:0;color:var(--brand);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.55}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);
+    background:#141322;color:#fff;padding:11px 18px;border-radius:12px;font-size:13.5px;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:50;font-family:inherit;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  dialog{
+    border:0;border-radius:22px;padding:0;width:min(420px,92vw);background:#fff;color:var(--ink);
+    box-shadow:0 30px 80px rgba(20,19,34,.3);
+  }
+  dialog::backdrop{background:rgba(20,19,34,.45)}
+  .dlg{padding:20px}
+  .dlg h3{margin:0 0 4px;font-size:18px}
+  .dlg p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .dlg .row{display:flex;gap:8px;margin-top:14px}
+  .dlg .row button{flex:1;border-radius:12px;padding:11px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:#3B3852}
+  .dlg .row button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brandline"><span class="mark">✦</span> مولّد البراند</div>
+    <h1>اسم ولوجو وألوان<br>لمشروعك في ثانية</h1>
+    <p>اكتب نشاطك، اختار الستايل، وطلّع ٣ أفكار براند — اسم ولوجو وألوان جاهزين للتحميل.</p>
+    <div class="kicker">✦ اسم + لوجو + لوحة ألوان</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <label class="lbl" for="biz">نوع النشاط</label>
+    <input id="biz" type="text" placeholder="مثال: كافيه، محل ملابس، مكتب تصميم" autocomplete="off">
+    <div class="chips" id="bizChips" style="margin-top:9px"></div>
+
+    <label class="lbl" for="city">المدينة (اختياري)</label>
+    <input id="city" type="text" placeholder="مثال: العريش" autocomplete="off">
+
+    <label class="lbl">الستايل</label>
+    <div class="chips" id="styleChips"></div>
+
+    <button class="go" id="gen">طلّع أفكار</button>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">شغّال من غير مفتاح — أفكار جاهزة على طول</span></div>
+    <div class="errbox" id="errBox" hidden></div>
+  </section>
+
+  <div class="sec-title" id="secTitle" style="display:none">الأفكار</div>
+  <section class="ideas" id="results" aria-live="polite"></section>
+
+  <div class="foot">
+    <button id="openKey">إعدادات مفتاح Gemini</button>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<dialog id="keyDlg">
+  <div class="dlg">
+    <h3>مفتاح Gemini</h3>
+    <p>لو حطيت مفتاحك، الأفكار تطلع من Gemini وتبقى أذكى. المفتاح بيتخزن على تليفونك بس ومش بيتبعت لحد.</p>
+    <input id="keyInput" type="password" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false">
+    <div class="hint">المفتاح الجديد من AI Studio بيبدأ بـ <span dir="ltr">AQ.</span> وطوله ٥٣ حرف — انسخه بزرار <span dir="ltr">Copy key</span> من صفحة المفتاح نفسه، لأن القايمة بتوريه مختصر. لو ناقص حرف أو فيه مسافة جوجل هيرفضه.</div>
+    <div class="hint">من غير مفتاح التطبيق بيشتغل عادي بأفكار جاهزة.</div>
+    <div class="row">
+      <button id="clearKey">امسح المفتاح</button>
+      <button class="primary" id="saveKey">احفظ</button>
+    </div>
+    <div class="row">
+      <button id="testKey">اختبر المفتاح</button>
+    </div>
+    <div class="errbox" id="keyMsg" hidden></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  "use strict";
+
+  var STYLES = [
+    {id:"modern",  label:"حديث"},
+    {id:"luxury",  label:"فخم"},
+    {id:"minimal", label:"بسيط"},
+    {id:"fun",     label:"مرح"}
+  ];
+
+  var TYPES = [
+    {keys:["كافيه","قهوة","كوفي","coffee","cafe","كافي"],
+     cores:[["بُن","Bunn"],["قهوة","Kaffa"],["رشفة","Rashfa"],["مزاج","Mazag"]],
+     tags:["قهوة تتعمل بحب","من أول رشفة تحس بالفرق","مكان تقعد فيه وتنسى الوقت","حاجة دافية على مودك"]},
+    {keys:["مطعم","أكل","اكل","food","restaurant","مشويات"],
+     cores:[["سفرة","Sofra"],["نار","Nar"],["لقمة","Loqma"],["طعم","Taam"]],
+     tags:["أكل بيتي بطعم البيت","كل لقمة ليها حكاية","الطعم اللي مش هتلاقيه غير هنا","بسيط، طازة، ومظبوط"]},
+    {keys:["حلويات","حلو","كيك","bakery sweets","sweets","جاتو"],
+     cores:[["سكر","Sokkar"],["حلاوة","Halawa"],["قطعة","Qetaa"],["عسل","Asal"]],
+     tags:["حلاوة تفرح القلب","كل قطعة تتحفظ بحب","طعم الذكريات","حلو من غير مبالغة"]},
+    {keys:["ملابس","لبس","أزياء","clothes","fashion","بوتيك"],
+     cores:[["قماش","Qomash"],["خيط","Khayt"],["لبس","Lebs"],["ستايل","Style"]],
+     tags:["لبسك بيقول عنك كل حاجة","ستايل بسيط وشيك","قطعة تعيش معاك سنين","مقاسك بالظبط"]},
+    {keys:["عطر","عطور","perfume","بخور"],
+     cores:[["عطر","Etr"],["ريحة","Riha"],["مسك","Mesk"],["بخور","Bakhour"]],
+     tags:["ريحتك هي توقيعك","عطر يفضل معاك اليوم كله","حاجة تفتكرك بيها","ريحة دافية وهادية"]},
+    {keys:["حلاق","باربر","barber","قص"],
+     cores:[["موس","Mous"],["قصّة","Qessa"],["مشط","Mesht"],["ستايل","Style"]],
+     tags:["قصّة تظبط مودك","دقة في كل تفصيلة","شغلك عندنا بالحس","قعدة ونضافة"]},
+    {keys:["جيم","رياضة","gym","فتنس","حديد"],
+     cores:[["حديد","Hadid"],["قوة","Qowa"],["نفس","Nafas"],["تمرين","Tamrin"]],
+     tags:["جسمك يستاهل","خطوة كل يوم","قوة من جوه","الحديد ما بيكدبش"]},
+    {keys:["موبايل","إلكترونيات","الكترونيات","phone","mobile","تك"],
+     cores:[["شاشة","Shasha"],["شحن","Shahn"],["فولت","Volt"],["تك","Tech"]],
+     tags:["كل حاجة إلكترونية في مكان واحد","صيانة تتحل مرة واحدة","سعر عدل وضمان","شغل نضيف"]},
+    {keys:["تصميم","برمجة","ويب","design","web","سوفتوير","كود"],
+     cores:[["بيكسل","Pixel"],["كود","Code"],["سكتش","Sketch"],["فكرة","Fekra"]],
+     tags:["بنعمل الفكرة شكل","تصميم يبيع","من الفكرة للتنفيذ","شغل نظيف في وقته"]},
+    {keys:["تصوير","فوتوغرافي","photo","كاميرا"],
+     cores:[["عدسة","Adasa"],["ضوء","Daw"],["لقطة","Loqta"],["فلاش","Flash"]],
+     tags:["لحظة تفضل معاك","ضوء صح وفرق كبير","تفاصيل ما تتفوتش","صورة تحكي"]},
+    {keys:["مخبز","فرن","عيش","bakery","خبز"],
+     cores:[["عجين","Agin"],["فرن","Forn"],["رغيف","Raghif"],["خبز","Khobz"]],
+     tags:["طازة من الفرن","ريحة الخبز في الصبح","عجين بيتخمر على مهله","كل يوم طازة"]},
+    {keys:["عصير","عصائر","juice","كوكتيل","سموذي"],
+     cores:[["عصير","Asir"],["فريش","Fresh"],["ليمون","Lamoun"],["مزاج","Mazag"]],
+     tags:["فريش ومظبوط","انعاش في كل كوباية","فواكه بتتقطع قدامك","حاجة تظبط يومك"]},
+    {keys:["مكتبة","قرطاسية","stationery","ورق","قلم"],
+     cores:[["ورق","Waraq"],["قلم","Qalam"],["كراسة","Karasa"],["حبر","Hebr"]],
+     tags:["كل اللي محتاجه في مكان","أدوات بتحب تكتب بيها","حاجة نضيفة وسعرها عدل","للطلبة والشغل"]},
+    {keys:["هدايا","جيفت","gift","هدية"],
+     cores:[["هدية","Hedeya"],["ربطة","Rabta"],["مناسبة","Monasaba"],["مفاجأة","Mofagaa"]],
+     tags:["هدية تفضل في الذاكرة","تغليف يفرح قبل الهدية","حاجة تليق بكل مناسبة","اختار بذوق"]},
+    {keys:["أثاث","اثاث","furniture","موبيليا"],
+     cores:[["خشب","Khashab"],["بيت","Beit"],["ركن","Rokn"],["طراز","Tiraz"]],
+     tags:["بيتك يستاهل أحسن","خشب يعيش","تفصيل على مقاسك","راحة في كل تفصيلة"]},
+    {keys:["بشرة","سكن كير","skincare","عناية"],
+     cores:[["بشرة","Bashra"],["نضارة","Nadara"],["صفا","Safa"],["لمعة","Lamaa"]],
+     tags:["بشرتك أولاً","روتين بسيط ونتيجة","مكونات طبيعية","عناية تفرق فعلاً"]},
+    {keys:["ألعاب","العاب","games","بلاي","أركيد"],
+     cores:[["لعبة","Loba"],["أركيد","Arcade"],["نرد","Nard"],["تحدي","Tahady"]],
+     tags:["وقت يعدي بسرعة","تحدي مع صحابك","لعب بلا حدود","متعة من أول جولة"]}
+  ];
+
+  var PREFIXES = ["دار","بيت","ركن","لمّة","حكاية","ستوديو"];
+  var AR_SUFFIX = ["هاوس","لاب","ستور"];
+  var EN_SUFFIX = ["Lab","Studio","House","Co."];
+
+  var PALETTES = {
+    modern:[
+      {colors:[["#0F172A","كحلي غامق"],["#3B82F6","أزرق"],["#F8FAFC","أبيض مائل"],["#22D3EE","سماوي"]],
+       why:"الألوان باردة ونضيفة، وباينة جداً على شاشة الموبايل."},
+      {colors:[["#111827","أسود ناعم"],["#6C4CF1","بنفسجي"],["#FFFFFF","أبيض"],["#A78BFA","بنفسجي فاتح"]],
+       why:"بنفسجي على أسود — شكل تكنولوجي وحديث من غير زحمة."},
+      {colors:[["#052E2B","أخضر غامق"],["#10B981","أخضر"],["#F9FAFB","أوف وايت"],["#FBBF24","أصفر"]],
+       why:"أخضر هادي مع لمسة أصفر — إحساس طازة وثقة."}
+    ],
+    luxury:[
+      {colors:[["#111111","أسود"],["#C9A227","ذهبي"],["#F5F1E8","كريمي"],["#4A3F35","بني غامق"]],
+       why:"أسود وذهبي — كلاسيكي وفخم وبيفضل شكله حلو مع الوقت."},
+      {colors:[["#1B1B2F","كحلي غامق"],["#E8C39E","نحاسي"],["#FBF8F3","أوف وايت"],["#6B4E3D","بني"]],
+       why:"درجات النحاسي بتدي إحساس راقي من غير مبالغة."}
+    ],
+    minimal:[
+      {colors:[["#111827","أسود"],["#FFFFFF","أبيض"],["#9CA3AF","رمادي"],["#EF4444","أحمر"]],
+       why:"أسود وأبيض ورمادي، ولمسة لون واحدة بس — بسيط وواضح."},
+      {colors:[["#1F2937","رمادي غامق"],["#F3F4F6","رمادي فاتح"],["#FFFFFF","أبيض"],["#2563EB","أزرق"]],
+       why:"رمادي هادي مع أزرق واحد — سهل يتطبع ويتحط في أي مكان."}
+    ],
+    fun:[
+      {colors:[["#FF6B6B","مرجاني"],["#FFD93D","أصفر"],["#4D96FF","أزرق"],["#6BCB77","أخضر"]],
+       why:"ألوان فريحة بتبان من بعيد وبتفرح — مناسبة للسوشيال."},
+      {colors:[["#F72585","وردي قوي"],["#7209B7","بنفسجي"],["#4CC9F0","سماوي"],["#FFE66D","أصفر"]],
+       why:"ألوان قوية ومبهجة — بتخلي الناس تقف عند البوست."}
+    ]
+  };
+
+  var WHY_NAME = {
+    ar:["الاسم عربي قصير وسهل يتقال ويتكتب، والناس بتفتكره بسرعة.",
+        "الاسم عربي ومفهوم من أول مرة — مش محتاج شرح."],
+    latin:["الاسم إنجليزي قصير وحديث — سهل يتحط في لوجو ويطلع دومين.",
+           "الاسم إنجليزي بسيط وسهل يتكتب في السوشيال."],
+    mix:["الاسم فيه كلمة مألوفة، فالناس تحس إنه ليك انت.",
+         "خليط عربي وحديث — قريب من الناس وشكله جديد."]
+  };
+
+  var GENERIC_TAGS = [
+    "جودة تحسها من أول مرة",
+    "اسم على مسمى",
+    "بساطة… بس بفرق",
+    "شغل نضيف في وقته",
+    "حاجة تفضل في الدماغ"
+  ];
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for(var i=a.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { biz:"", city:"", style:"modern", used:{}, ideas:[] };
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function norm(s){ return (s||"").trim().toLowerCase(); }
+  function isArabic(s){ return /[\u0600-\u06FF]/.test(s||""); }
+  function slug(s){ return norm(s).replace(/[^a-z0-9]+/g,""); }
+
+  function findType(text){
+    var t = norm(text);
+    if(!t) return null;
+    for(var i=0;i<TYPES.length;i++){
+      for(var k=0;k<TYPES[i].keys.length;k++){
+        if(t.indexOf(norm(TYPES[i].keys[k]))>-1) return TYPES[i];
+      }
+    }
+    return null;
+  }
+
+  function coreFor(biz, type){
+    if(type) return pick(type.cores);
+    if(isArabic(biz)) return [biz.trim(), ""];
+    return ["", biz.trim().replace(/\s+/g," ")];
+  }
+
+  function nameCandidates(core, style){
+    var ar = core[0], en = core[1], out = [];
+    if(style==="modern" && en){
+      out.push({name:en, latin:en, kind:"latin"});
+      out.push({name:en+" "+pick(EN_SUFFIX), latin:en, kind:"latin"});
+    }
+    if(style==="luxury" && ar){
+      out.push({name:pick(["دار","بيت"])+" "+ar, latin:en||"", kind:"ar"});
+      out.push({name:ar, latin:en||"", kind:"ar"});
+    }
+    if(style==="minimal"){
+      if(en) out.push({name:en, latin:en, kind:"latin"});
+      if(ar) out.push({name:ar, latin:en||"", kind:"ar"});
+    }
+    if(style==="fun" && ar){
+      out.push({name:pick(["لمّة","حكاية","ركن"])+" "+ar, latin:en||"", kind:"mix"});
+      out.push({name:ar+" "+pick(AR_SUFFIX), latin:en||"", kind:"mix"});
+    }
+    if(ar){
+      out.push({name:pick(PREFIXES)+" "+ar, latin:en||"", kind:"ar"});
+      out.push({name:ar, latin:en||"", kind:"ar"});
+    }
+    if(en){
+      out.push({name:en, latin:en, kind:"latin"});
+      out.push({name:en+" "+pick(EN_SUFFIX), latin:en, kind:"latin"});
+    }
+    return out;
+  }
+
+  function buildOffline(biz, city, style){
+    var type = findType(biz);
+    var ideas = [];
+    var palOrder = shuffle(PALETTES[style].map(function(_, i){ return i; }));
+    var tagPool = shuffle(type ? type.tags : GENERIC_TAGS);
+    var guard = 0;
+    var lastKind = null;
+    while(ideas.length < 3 && guard < 60){
+      guard++;
+      var core = coreFor(biz, type);
+      if(!core[0] && !core[1]) return [];
+      var cands = nameCandidates(core, style);
+      var pickd = null;
+      for(var i=0;i<cands.length;i++){
+        if(!state.used[cands[i].name] && cands[i].kind !== lastKind){ pickd = cands[i]; break; }
+      }
+      if(!pickd){
+        for(var j=0;j<cands.length;j++){
+          if(!state.used[cands[j].name]){ pickd = cands[j]; break; }
+        }
+      }
+      if(!pickd) continue;
+      state.used[pickd.name] = true;
+      lastKind = pickd.kind;
+      var tagline = tagPool[ideas.length % tagPool.length] || pick(GENERIC_TAGS);
+      var palette = PALETTES[style][palOrder[ideas.length % palOrder.length]];
+      var whyList = WHY_NAME[pickd.kind] || WHY_NAME.mix;
+      var why = whyList[ideas.length % whyList.length] + " " + palette.why;
+      if(city && city.trim()){
+        why += " ومناسب لسوق " + city.trim() + ".";
+      }
+      ideas.push({
+        name: pickd.name,
+        latin: pickd.kind==="latin" ? "" : (pickd.latin||""),
+        tagline: tagline,
+        colors: palette.colors,
+        why: why,
+        domain: (pickd.latin ? slug(pickd.latin) : "") + (Math.random()>.5 ? ".com" : ".eg")
+      });
+    }
+    return ideas;
+  }
+
+  function geminiPrompt(biz, city, style){
+    var styleLabel = (STYLES.filter(function(s){return s.id===style;})[0]||{}).label || "حديث";
+    return "انت خبير براندنج. اعمل ٣ أفكار براند لمشروع نوعه: \"" + biz + "\"" +
+      (city ? " في مدينة \"" + city + "\"" : "") +
+      " والستايل المطلوب: " + styleLabel + ".\n" +
+      "لكل فكرة: اسم قصير سهل النطق (عربي أو إنجليزي حسب الستايل)، شعار جملة واحدة بالعامية المصرية، ٤ ألوان (hex + اسم اللون بالعربي)، وسطر واحد يشرح ليه الاسم والألوان مناسبين.\n" +
+      "ممنوع تكرار الأسماء. الأسماء تبقى جديدة ومش أسماء مشهورة موجودة بالفعل.";
+  }
+
+  var API = "https://generativelanguage.googleapis.com/v1beta/";
+  var TEXT_MODELS = ["gemini-3.8-flash","gemini-flash-latest","gemini-2.5-flash"];
+  var IMG_MODELS = ["gemini-3.1-flash-image","gemini-2.5-flash-image"];
+
+  function errText(status, body){
+    var msg = "";
+    try{
+      var j = JSON.parse(body);
+      if(j.error){ msg = j.error.message || ""; if(j.error.status) msg += " (" + j.error.status + ")"; }
+    }catch(e){}
+    if(!msg) msg = String(body || "").slice(0,200);
+    return status + " — " + msg;
+  }
+
+  function apiCall(path, body, key){
+    var opt = { method: body ? "POST" : "GET", headers:{ "x-goog-api-key": key } };
+    if(body){ opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+    return fetch(API + path, opt).then(function(r){
+      if(!r.ok) return r.text().then(function(t){
+        var e = new Error(errText(r.status, t)); e.status = r.status; throw e;
+      });
+      return r.json();
+    });
+  }
+
+  function withModel(models, fn){
+    var i = 0;
+    function next(){
+      if(i >= models.length) return Promise.reject(new Error("مفيش موديل متاح"));
+      var m = models[i++];
+      return fn(m).catch(function(err){
+        if(err && err.status === 404) return next();
+        throw err;
+      });
+    }
+    return next();
+  }
+
+  function testKey(key){
+    return apiCall("models?pageSize=1", null, key).then(function(d){
+      var n = (d.models || []).length;
+      return "المفتاح شغال ✓" + (n ? " (جوجل ردّ وقبل المفتاح)" : "");
+    });
+  }
+
+  function buildGemini(biz, city, style, key){
+    var body = {
+      contents:[{ parts:[{ text: geminiPrompt(biz, city, style) }] }],
+      generationConfig:{
+        temperature:1.0,
+        responseMimeType:"application/json",
+        responseSchema:{
+          type:"OBJECT",
+          properties:{
+            ideas:{ type:"ARRAY", items:{ type:"OBJECT",
+              properties:{
+                name:{type:"STRING"},
+                latin:{type:"STRING"},
+                tagline:{type:"STRING"},
+                why:{type:"STRING"},
+                domain:{type:"STRING"},
+                colors:{ type:"ARRAY", items:{ type:"OBJECT",
+                  properties:{ hex:{type:"STRING"}, name:{type:"STRING"} },
+                  required:["hex","name"] } }
+              },
+              required:["name","tagline","why","colors"] } }
+          },
+          required:["ideas"]
+        }
+      }
+    };
+    return withModel(TEXT_MODELS, function(model){
+      return apiCall("models/" + model + ":generateContent", body, key);
+    }).then(function(data){
+      var txt = "";
+      try{
+        txt = data.candidates[0].content.parts.map(function(p){return p.text||"";}).join("");
+      }catch(e){ throw new Error("رد غير متوقع من Gemini"); }
+      var parsed = JSON.parse(txt);
+      if(!parsed.ideas || !parsed.ideas.length) throw new Error("مفيش أفكار في الرد");
+      return parsed.ideas.slice(0,3).map(function(it){
+        return {
+          name: it.name || "",
+          latin: it.latin || "",
+          tagline: it.tagline || "",
+          colors: (it.colors||[]).slice(0,4).map(function(c){
+            return [ (c.hex||"").trim(), c.name || "" ];
+          }),
+          why: it.why || "",
+          domain: it.domain || ""
+        };
+      });
+    });
+  }
+
+  function el(tag, cls, txt){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(txt != null) n.textContent = txt;
+    return n;
+  }
+
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+
+  function copyText(txt){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(txt).then(function(){ toast("اتنسخ ✓"); },
+        function(){ legacyCopy(txt); });
+    }
+    legacyCopy(txt);
+  }
+  function legacyCopy(txt){
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("اتنسخ ✓"); }catch(e){ toast("مش قادر ينسخ"); }
+    document.body.removeChild(ta);
+  }
+
+
+  /* ---------- اللوجو ---------- */
+  var MARKS = ["tile","badge","geo","arch"];
+  var logos = [];
+  var FONT = "Cairo, system-ui, -apple-system, sans-serif";
+
+  function getKey(){ try{ return localStorage.getItem("bg_key") || ""; }catch(e){ return ""; } }
+
+  function hex2rgb(h){
+    h = (h||"#000000").replace("#","");
+    if(h.length===3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var n = parseInt(h.slice(0,6),16);
+    if(isNaN(n)) n = 0;
+    return { r:(n>>16)&255, g:(n>>8)&255, b:n&255 };
+  }
+  function lum(hex){
+    var c = hex2rgb(hex);
+    var f = function(v){ v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
+    return 0.2126*f(c.r) + 0.7152*f(c.g) + 0.0722*f(c.b);
+  }
+  function mixHex(a,b,t){
+    var x = hex2rgb(a), y = hex2rgb(b);
+    var m = function(p,q){ return Math.round(p + (q-p)*t); };
+    var h = function(v){ v = v.toString(16); return v.length<2 ? "0"+v : v; };
+    return "#" + h(m(x.r,y.r)) + h(m(x.g,y.g)) + h(m(x.b,y.b));
+  }
+  function onColor(hex){ return lum(hex) > 0.6 ? "#141322" : "#FFFFFF"; }
+  function contrast(a,b){
+    var l1 = lum(a), l2 = lum(b);
+    if(l1 < l2){ var t = l1; l1 = l2; l2 = t; }
+    return (l1+0.05)/(l2+0.05);
+  }
+  function paletteOf(it){
+    var cols = (it && it.colors && it.colors.length) ? it.colors : [["#6C4CF1",""],["#141322",""],["#F8FAFC",""],["#22D3EE",""]];
+    var out = [];
+    for(var i=0;i<4;i++){ out.push((cols[i] && cols[i][0]) ? cols[i][0] : (cols[0] && cols[0][0]) || "#6C4CF1"); }
+    return out;
+  }
+  function bgOf(cols){
+    var best = null, bl = -1;
+    for(var i=0;i<cols.length;i++){ var l = lum(cols[i]); if(l > bl){ bl = l; best = cols[i]; } }
+    return bl >= 0.7 ? best : "#F8F7FD";
+  }
+  function inkOf(cols, bg){
+    var best = null, bl = 2;
+    for(var i=0;i<cols.length;i++){ var l = lum(cols[i]); if(l < bl){ bl = l; best = cols[i]; } }
+    return (best && contrast(best,bg) > 4) ? best : "#141322";
+  }
+  function initialsOf(it){
+    var src = (it.name || it.latin || "?").trim();
+    var words = src.split(/\s+/).filter(Boolean);
+    if(words.length > 1) return words.slice(0,2).map(function(w){ return w.charAt(0); }).join(" ");
+    return src.charAt(0);
+  }
+  function rr(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    if(ctx.roundRect){ ctx.roundRect(x,y,w,h,r); return; }
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+    ctx.closePath();
+  }
+  function fitFont(ctx, txt, weight, size, maxW, min){
+    var fs = size;
+    ctx.font = weight + " " + fs + "px " + FONT;
+    while(fs > (min||12) && ctx.measureText(txt).width > maxW){
+      fs -= Math.max(1, Math.round(size*0.04));
+      ctx.font = weight + " " + fs + "px " + FONT;
+    }
+    return fs;
+  }
+
+  function drawMark(ctx, o){
+    var x = o.x, y = o.y, S = o.s, c = o.cols, v = o.v;
+    var p1 = c[1], p2 = c[3], p3 = c[2];
+    ctx.save();
+    if(v === "tile"){
+      ctx.fillStyle = p1; rr(ctx,x,y,S,S,S*0.26); ctx.fill();
+      ctx.fillStyle = p2; rr(ctx,x+S*0.16,y+S*0.76,S*0.68,S*0.09,S*0.045); ctx.fill();
+    } else if(v === "badge"){
+      ctx.fillStyle = p1; ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.5,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = p2; ctx.lineWidth = Math.max(1,S*0.05);
+      ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.385,0,Math.PI*2); ctx.stroke();
+    } else if(v === "geo"){
+      ctx.save(); ctx.translate(x+S/2,y+S/2); ctx.rotate(Math.PI/4);
+      ctx.fillStyle = p2; var q = S*0.66; ctx.fillRect(-q/2,-q/2,q,q); ctx.restore();
+      ctx.fillStyle = p1; ctx.beginPath(); ctx.arc(x+S/2,y+S/2,S*0.365,0,Math.PI*2); ctx.fill();
+    } else {
+      var w = S*0.8, h = S*0.92, ax = x+(S-w)/2, ay = y+(S-h);
+      ctx.fillStyle = p1;
+      ctx.beginPath();
+      ctx.moveTo(ax,ay+h); ctx.lineTo(ax,ay+w/2);
+      ctx.arc(ax+w/2,ay+w/2,w/2,Math.PI,0);
+      ctx.lineTo(ax+w,ay+h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = p2; ctx.fillRect(ax,ay+h-S*0.11,w,S*0.11);
+    }
+    var txt = o.initials;
+    var fs = S*0.4;
+    if(txt.length > 2) fs = S*0.31;
+    ctx.fillStyle = onColor(p1);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var maxW = S*0.62;
+    fitFont(ctx, txt, "800", fs, maxW, 8);
+    var cy = y + S/2;
+    if(v === "tile") cy = y + S*0.44;
+    if(v === "arch") cy = y + S*0.55;
+    ctx.fillText(txt, x+S/2, cy);
+    ctx.restore();
+  }
+
+  function drawLockup(ctx, it, variant, W, H){
+    var cols = paletteOf(it), bg = bgOf(cols), ink = inkOf(cols,bg);
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+    var ar = isArabic(it.name);
+    var S = H*0.56, pad = H*0.15;
+    var ix = ar ? W - pad - S : pad;
+    drawMark(ctx, {x:ix, y:(H-S)/2, s:S, cols:cols, v:variant, initials:initialsOf(it)});
+    var tx = ar ? W - pad - S - H*0.13 : pad + S + H*0.13;
+    var maxW = W - S - pad*3;
+    ctx.direction = ar ? "rtl" : "ltr";
+    ctx.textAlign = ar ? "right" : "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = ink;
+    fitFont(ctx, it.name, "800", H*0.25, maxW, 14);
+    ctx.fillText(it.name, tx, H*0.54);
+    var sub = it.latin || (it.domain || "").replace(/\..*$/,"");
+    if(sub){
+      ctx.fillStyle = mixHex(ink,bg,0.45);
+      fitFont(ctx, sub, "600", H*0.105, maxW, 9);
+      ctx.fillText(sub, tx, H*0.74);
+    }
+  }
+
+  function paintLogo(lg){
+    var W = 660, H = 300;
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    lg.cv.width = Math.round(W*dpr); lg.cv.height = Math.round(H*dpr);
+    var ctx = lg.cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    drawLockup(ctx, lg.it, lg.variant, W, H);
+  }
+
+  function drawSquare(ctx, it, variant, S){
+    var cols = paletteOf(it), bg = bgOf(cols), ink = inkOf(cols,bg);
+    ctx.fillStyle = bg; ctx.fillRect(0,0,S,S);
+    var m = S*0.34, ix = (S-m)/2, iy = S*0.15;
+    drawMark(ctx, {x:ix, y:iy, s:m, cols:cols, v:variant, initials:initialsOf(it)});
+    var ar = isArabic(it.name);
+    ctx.direction = ar ? "rtl" : "ltr";
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = ink;
+    fitFont(ctx, it.name, "800", S*0.105, S*0.82, 20);
+    ctx.fillText(it.name, S/2, S*0.665);
+    var sub = it.latin || "";
+    if(sub){
+      ctx.fillStyle = mixHex(ink,bg,0.42);
+      fitFont(ctx, sub, "600", S*0.042, S*0.7, 12);
+      ctx.fillText(sub, S/2, S*0.735);
+    }
+  }
+
+  function withFonts(cb){
+    if(document.fonts && document.fonts.ready && document.fonts.ready.then){
+      document.fonts.ready.then(function(){ try{ cb(); }catch(e){ console.warn(e); } });
+    } else { try{ cb(); }catch(e){} }
+  }
+
+  function downloadLogo(lg){
+    withFonts(function(){
+      var S = 1200;
+      var cv = document.createElement("canvas");
+      cv.width = S; cv.height = S;
+      drawSquare(cv.getContext("2d"), lg.it, lg.variant, S);
+      var name = (slug(lg.it.latin || "") || slug(lg.it.name) || "brand") + "-logo.png";
+      var done = function(blob){
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
+        toast("اللوجو اتحمّل ✓");
+      };
+      if(cv.toBlob){ cv.toBlob(done, "image/png"); }
+      else {
+        var a2 = document.createElement("a");
+        a2.href = cv.toDataURL("image/png"); a2.download = name;
+        document.body.appendChild(a2); a2.click(); a2.remove();
+        toast("اللوجو اتحمّل ✓");
+      }
+    });
+  }
+
+  function saveDataUrl(src, filename){
+    try{
+      fetch(src).then(function(r){ return r.blob(); }).then(function(b){
+        var url = URL.createObjectURL(b);
+        var a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 6000);
+        toast("اتحمّل ✓");
+      }).catch(function(){
+        var a = document.createElement("a");
+        a.href = src; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+      });
+    }catch(e){ toast("افتح الصورة واضغط عليها مطولاً واحفظها"); }
+  }
+
+  function aiLogo(lg, btn){
+    var key = getKey();
+    if(!key){ toast("حط مفتاح Gemini الأول"); return; }
+    var old = btn.textContent;
+    btn.disabled = true; btn.textContent = "بيتعمل…";
+    var cols = paletteOf(lg.it).join(", ");
+    var prompt = "Design a professional flat vector logo icon for a brand named \"" + lg.it.name + "\". " +
+      (lg.it.tagline ? "Brand promise: " + lg.it.tagline + ". " : "") +
+      "Use mainly these colors: " + cols + ". Simple geometric brand mark, centered, bold shapes, high contrast, " +
+      "clean flat background, no text, no letters, no mockup, vector style, suitable for a phone app icon.";
+    var body = { contents:[{ parts:[{ text: prompt }] }], generationConfig:{ responseModalities:["TEXT","IMAGE"] } };
+    withModel(IMG_MODELS, function(model){
+      return apiCall("models/" + model + ":generateContent", body, key);
+    }).then(function(d){
+      var parts = (((d.candidates||[])[0]||{}).content||{}).parts || [];
+      var img = null;
+      for(var i=0;i<parts.length;i++){
+        if(parts[i].inlineData && parts[i].inlineData.data){ img = parts[i].inlineData; break; }
+      }
+      if(!img) throw new Error("مفيش صورة في الرد");
+      var src = "data:" + (img.mimeType || "image/png") + ";base64," + img.data;
+      var wrap = el("div","aiwrap");
+      var im = document.createElement("img");
+      im.className = "aiimg"; im.src = src; im.alt = "لوجو من Gemini";
+      var b = el("button",null,"حمّل صورة الـ AI");
+      b.type = "button";
+      b.addEventListener("click", function(){ saveDataUrl(src, (slug(lg.it.latin||"")||"brand") + "-ai-logo.png"); });
+      wrap.appendChild(im); wrap.appendChild(b);
+      if(lg.aiWrap && lg.aiWrap.parentNode) lg.aiWrap.parentNode.removeChild(lg.aiWrap);
+      lg.card.appendChild(wrap);
+      lg.aiWrap = wrap;
+      toast("الـ AI عمل لوجو ✓");
+    }).catch(function(err){
+      var msg = (err && err.message) || "خطأ";
+      showErr("لوجو الـ AI: " + msg);
+      toast("لوجو الـ AI مش شغّال — اللوجو العادي موجود");
+      console.warn("ai logo:", msg);
+    }).then(function(){
+      btn.disabled = false; btn.textContent = old;
+    });
+  }
+
+  function ideaText(it){
+    var cols = it.colors.map(function(c){ return c[0]; }).join("  ");
+    return "اسم البراند: " + it.name +
+      (it.latin ? " (" + it.latin + ")" : "") +
+      "\nالشعار: " + it.tagline +
+      "\nالألوان: " + cols +
+      "\nليه: " + it.why +
+      (it.domain ? "\nدومين مقترح: " + it.domain : "") +
+      "\n(فيه لوجو PNG جاهز للتحميل في نفس الكارت)";
+  }
+
+  var AR_NUM = ["١","٢","٣"];
+
+  function render(ideas){
+    var box = $("results");
+    box.innerHTML = "";
+    logos = [];
+    $("secTitle").style.display = ideas.length ? "flex" : "none";
+    if(!ideas.length){
+      box.appendChild(el("p","hint","اكتب نوع نشاطك الأول."));
+      return;
+    }
+    ideas.forEach(function(it, idx){
+      var card = el("article","idea");
+      card.style.animationDelay = (idx * 70) + "ms";
+      card.appendChild(el("div","num",AR_NUM[idx] || String(idx+1)));
+
+      card.appendChild(el("h2",null,it.name));
+      if(it.latin) card.appendChild(el("div","latin",it.latin));
+      card.appendChild(el("p","tag",it.tagline));
+
+      var logo = el("div","logo");
+      var cv = document.createElement("canvas");
+      cv.setAttribute("role","img");
+      cv.setAttribute("aria-label","لوجو " + it.name);
+      logo.appendChild(cv);
+      card.appendChild(logo);
+
+      var lg = { cv:cv, it:it, variant: idx % MARKS.length, card:card, aiWrap:null };
+      paintLogo(lg);
+      logos.push(lg);
+
+      var pal = el("div","pal");
+      it.colors.forEach(function(c){
+        var b = el("button","sw");
+        b.type = "button";
+        var sw = document.createElement("i");
+        sw.style.background = c[0];
+        b.appendChild(sw);
+        b.appendChild(el("b",null,c[1]));
+        b.appendChild(el("u",null,c[0].replace(/^#/,"")));
+        b.addEventListener("click", function(){
+          copyText(c[0] + "  " + c[1]);
+        });
+        pal.appendChild(b);
+      });
+      card.appendChild(pal);
+
+      var why = el("p","why");
+      var sp = el("span",null,"ليه؟ ");
+      why.appendChild(sp);
+      why.appendChild(document.createTextNode(it.why));
+      card.appendChild(why);
+
+      if(it.domain) card.appendChild(el("div","dom","دومين مقترح: " + it.domain));
+
+      var lbar = el("div","logobar");
+      var dl = el("button","primary","حمّل اللوجو PNG");
+      dl.type = "button";
+      dl.addEventListener("click", function(){ downloadLogo(lg); });
+      lbar.appendChild(dl);
+      var alt = el("button",null,"شكل تاني");
+      alt.type = "button";
+      alt.addEventListener("click", function(){
+        lg.variant = (lg.variant + 1) % MARKS.length;
+        paintLogo(lg);
+        toast("شكل اللوجو اتغير");
+      });
+      lbar.appendChild(alt);
+      if(getKey()){
+        var aib = el("button",null,"لوجو بالـ AI");
+        aib.type = "button";
+        aib.addEventListener("click", function(){ aiLogo(lg, aib); });
+        lbar.appendChild(aib);
+      }
+      card.appendChild(lbar);
+
+      var acts = el("div","acts");
+      var b1 = el("button","primary","نسخ الفكرة");
+      b1.addEventListener("click", function(){ copyText(ideaText(it)); });
+      var b2 = el("button",null,"فكرة تانية");
+      b2.addEventListener("click", function(){ generate(true); });
+      acts.appendChild(b1); acts.appendChild(b2);
+      card.appendChild(acts);
+
+      box.appendChild(card);
+    });
+    withFonts(function(){
+      for(var i=0;i<logos.length;i++) paintLogo(logos[i]);
+    });
+    scrollToResults();
+  }
+
+  function scrollToResults(){
+    var t = $("secTitle");
+    if(!t || t.style.display === "none") return;
+    setTimeout(function(){
+      try{ t.scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){ t.scrollIntoView(); }
+    }, 60);
+  }
+
+  function showErr(msg){
+    var b = $("errBox");
+    b.textContent = msg;
+    b.hidden = false;
+  }
+  function hideErr(){
+    var b = $("errBox");
+    b.textContent = "";
+    b.hidden = true;
+  }
+
+  function setStatus(live, txt){
+    $("dot").className = "dot" + (live ? " live" : "");
+    $("statusText").textContent = txt;
+  }
+
+  function generate(append){
+    var biz = $("biz").value.trim();
+    var city = $("city").value.trim();
+    if(!biz){ $("biz").focus(); toast("اكتب نوع النشاط الأول"); return; }
+    state.biz = biz; state.city = city;
+    try{ localStorage.setItem("bg_biz", biz); localStorage.setItem("bg_city", city); }catch(e){}
+
+    var key = "";
+    try{ key = localStorage.getItem("bg_key") || ""; }catch(e){}
+
+    var btn = $("gen");
+    btn.disabled = true;
+
+    if(!key){
+      render(buildOffline(biz, city, state.style));
+      setStatus(false, "شغّال من غير مفتاح — أفكار جاهزة على طول");
+      btn.disabled = false;
+      return;
+    }
+
+    setStatus(true, "بيسأل Gemini…");
+    btn.textContent = "بيجهّز…";
+    buildGemini(biz, city, state.style, key).then(function(ideas){
+      render(ideas);
+      setStatus(true, "متصل بـ Gemini ✓");
+      hideErr();
+    }).catch(function(err){
+      var msg = (err && err.message) || "خطأ غير معروف";
+      render(buildOffline(biz, city, state.style));
+      setStatus(false, "مفتاح Gemini مش راضي يشتغل — دي أفكار جاهزة");
+      showErr("رد جوجل: " + msg + "\nلو الرسالة 401 أو API key not valid: انسخ المفتاح تاني كامل من AI Studio (بيبدأ بـ AQ. وطوله ٥٣ حرف).");
+      toast("مشكلة في المفتاح — شوف التفاصيل تحت");
+      console.warn("gemini:", msg);
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "طلّع أفكار";
+    });
+  }
+
+  function initChips(){
+    var bizChips = ["كافيه","مطعم","ملابس","عطور","حلويات","جيم","تصميم"];
+    var bc = $("bizChips");
+    bizChips.forEach(function(w){
+      var b = el("button","chip",w);
+      b.type = "button";
+      b.addEventListener("click", function(){
+        $("biz").value = w;
+        Array.prototype.forEach.call(bc.children, function(c){ c.classList.remove("on"); });
+        b.classList.add("on");
+      });
+      bc.appendChild(b);
+    });
+
+    var sc = $("styleChips");
+    STYLES.forEach(function(s){
+      var b = el("button","chip" + (s.id===state.style ? " on" : ""), s.label);
+      b.type = "button";
+      b.dataset.style = s.id;
+      b.addEventListener("click", function(){
+        state.style = s.id;
+        Array.prototype.forEach.call(sc.children, function(c){ c.classList.remove("on"); });
+        b.classList.add("on");
+        try{ localStorage.setItem("bg_style", s.id); }catch(e){}
+      });
+      sc.appendChild(b);
+    });
+  }
+
+  function initKey(){
+    var dlg = $("keyDlg");
+    $("openKey").addEventListener("click", function(){
+      try{ $("keyInput").value = localStorage.getItem("bg_key") || ""; }catch(e){}
+      if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+    });
     $("saveKey").addEventListener("click", function(){
-      var v = $("keyInput").value.trim();
+      var v = $("keyInput").value.replace(/\s+/g,"");
       try{
         if(v) localStorage.setItem("bg_key", v); else localStorage.removeItem("bg_key");
       }catch(e){}
       if(dlg.close) dlg.close();
       toast(v ? "المفتاح اتحفظ على تليفونك" : "المفتاح اتمسح");
       setStatus(!!v, v ? "متصل بـ Gemini" : "شغّال من غير مفتاح — أفكار جاهزة على طول");
+    });
+    $("testKey").addEventListener("click", function(){
+      var v = $("keyInput").value.replace(/\s+/g,"");
+      var m = $("keyMsg");
+      m.hidden = false;
+      m.className = "errbox";
+      if(!v){ m.textContent = "الصق المفتاح الأول"; return; }
+      m.textContent = "بنجرب…";
+      testKey(v).then(function(ok){
+        m.className = "okbox";
+        m.textContent = ok;
+      }).catch(function(err){
+        m.className = "errbox";
+        m.textContent = "رد جوجل: " + ((err && err.message) || "خطأ");
+      });
     });
     $("clearKey").addEventListener("click", function(){
       try{ localStorage.removeItem("bg_key"); }catch(e){}
